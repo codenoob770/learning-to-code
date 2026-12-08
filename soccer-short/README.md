@@ -5,6 +5,7 @@ A 45-second vertical video (1080×1920, 30 fps) in the style of short 3D
 
 **The finished video:** [`why_soccer_balls_curve.mp4`](why_soccer_balls_curve.mp4)
 **Cover image:** [`cover.jpg`](cover.jpg)
+**Next in the series:** [`../penalty-short`](../penalty-short) (why goalkeepers should stop diving on penalties)
 
 ## What's in it
 

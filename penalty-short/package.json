@@ -1,0 +1,6 @@
+{
+  "name": "penalty-short",
+  "private": true,
+  "type": "module",
+  "description": "Why goalkeepers should stop diving on penalties: a 3D explainer short. Reuses ../soccer-short/scene and its three.js install."
+}

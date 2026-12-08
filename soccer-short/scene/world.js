@@ -155,11 +155,11 @@ function crowdTexture() {
   return t;
 }
 
-function boardTexture() {
+const DEFAULT_BOARDS = ['CURVE IT', 'SPIN', 'TOP BINS', 'MAGNUS', 'BEND IT', 'GOLAZO', 'AIR', 'FREE KICK'];
+function boardTexture(words = DEFAULT_BOARDS) {
   const W = 2048, H = 64;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
-  const words = ['CURVE IT', 'SPIN', 'TOP BINS', 'MAGNUS', 'BEND IT', 'GOLAZO', 'AIR', 'FREE KICK'];
   const cols = ['#0b3d91', '#111111', '#0f7b6c', '#b5179e', '#e85d04', '#1b1b3a', '#c1121f', '#006d77'];
   const w = W / words.length;
   words.forEach((wd, i) => {
@@ -183,7 +183,7 @@ function skyTexture() {
   return t;
 }
 
-export function makeStadium(renderer) {
+export function makeStadium(renderer, opts = {}) {
   const scene = new THREE.Scene();
   scene.background = skyTexture();
   scene.fog = new THREE.Fog(0xc9d9e6, 30, 300);
@@ -243,7 +243,7 @@ export function makeStadium(renderer) {
   }
 
   // advertising boards
-  const btex = boardTexture();
+  const btex = boardTexture(opts.boards);
   const boardMat = new THREE.MeshStandardMaterial({ map: btex, roughness: 0.5, emissive: 0xffffff, emissiveMap: btex, emissiveIntensity: 0.25 });
   const back = new THREE.Mesh(new THREE.BoxGeometry(70, 0.9, 0.15), [0, 0, 0, 0, boardMat, boardMat].map((m) => m || new THREE.MeshStandardMaterial({ color: 0x111111 })));
   back.position.set(0, 0.45, -5.5); back.castShadow = true; scene.add(back);

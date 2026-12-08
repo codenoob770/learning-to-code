@@ -1,0 +1,13 @@
+[
+ {"id": "hook",  "text": "This is why goalkeepers should probably stop diving on penalties.", "pause": 0.4},
+ {"id": "fast",  "text": "A hard penalty can reach the goal in about half a second.", "pause": 0.25},
+ {"id": "late",  "text": "And diving to the corner takes even longer than that.", "pause": 0.3},
+ {"id": "guess", "text": "That means keepers have to guess, and dive before they can see where it's going.", "pause": 0.45},
+ {"id": "study", "text": "But scientists studied two hundred eighty-six penalties, and found something weird.", "pause": 0.35},
+ {"id": "dove",  "text": "Keepers dived left or right ninety-four percent of the time.", "pause": 0.3},
+ {"id": "saves", "text": "Yet the keepers who stayed in the middle saved more than twice as often.", "pause": 0.45},
+ {"id": "why",   "text": "So why do they keep diving? Because letting in a goal while just standing there feels way worse.", "pause": 0.5},
+ {"id": "y1976", "text": "In nineteen seventy-six, one player used this to win the Euros.", "pause": 0.35},
+ {"id": "chip",  "text": "He knew the keeper would dive. So he chipped it, softly, right down the middle.", "pause": 0.5},
+ {"id": "name",  "text": "His name was Antonin Panenka. And today, that kick is called a Panenka.", "pause": 1.4}
+]
