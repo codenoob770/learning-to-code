@@ -24,7 +24,11 @@ A 45-second vertical video (1080×1920, 30 fps) in the style of short 3D
 ## Ready to post
 
 **Caption:**
-> The ball boy ducked… and it still went in 😳⚽ #soccer #football #freekick #robertocarlos #magnuseffect #physics #soccertok #footballtiktok #fyp
+> The ball boy ducked… and it still went in 😳⚽ #soccer #football #freekick #robertocarlos #magnuseffect
+
+(Five hashtags, for apps that cap them at 5: two big ones, two about the
+free kick, and one exact match for the topic. `#fyp` is left out because it
+does not really help.)
 
 **Other title ideas**
 - This is why a soccer ball can curve around the wall
