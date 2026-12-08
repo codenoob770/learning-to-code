@@ -684,7 +684,7 @@ function saveBars(t, t0, al) {
     label(fx, b.name, x + bw / 2, base + 66, { size: 36, alpha: al, color: i === 1 ? '#fff' : '#c9d3e6', strokeW: 0.01, font: 'InterX', weight: 800 });
   });
   const x2 = smooth(t0 + 1.2, t0 + 1.5, t);
-  if (x2 > 0) label(fx, '2X+', left + 1.5 * bw + gap + 128, base - maxH + 10, { size: 58, color: '#ffd60a', alpha: al * x2, scale: pop(t, t0 + 1.2), rot: 0.12 });
+  if (x2 > 0) label(fx, '2X+', left + 1.5 * bw + gap + 185, base - maxH - 40, { size: 58, color: '#ffd60a', alpha: al * x2, scale: pop(t, t0 + 1.2), rot: 0.12 });
 }
 function shotSaves(t) {
   kits(); hideAll();
