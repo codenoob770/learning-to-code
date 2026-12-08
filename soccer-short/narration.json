@@ -1,0 +1,12 @@
+[
+  {"id": "hook",    "text": "This is how a soccer ball can curve around a wall of players.", "pause": 0.35},
+  {"id": "spin",    "text": "When you kick it off-center, the ball starts spinning, up to ten times every second.", "pause": 0.3},
+  {"id": "air",     "text": "One side of the ball spins with the air, and the other side spins against it.", "pause": 0.25},
+  {"id": "push",    "text": "So the air gets flung off to one side, and the ball gets pushed the other way.", "pause": 0.35},
+  {"id": "magnus",  "text": "This is called the Magnus effect.", "pause": 0.45},
+  {"id": "sharper", "text": "And here's the crazy part. As the ball slows down, the curve gets even sharper.", "pause": 0.3},
+  {"id": "wide",    "text": "So it looks like it's going wide, until it bends in at the last second.", "pause": 0.5},
+  {"id": "carlos",  "text": "In nineteen ninety-seven, Roberto Carlos curved a free kick so much, that a ball boy standing way off to the side of the goal ducked.", "pause": 0.3},
+  {"id": "thought", "text": "He thought it was going to hit him.", "pause": 0.6},
+  {"id": "wentin",  "text": "It went in.", "pause": 1.6}
+]
