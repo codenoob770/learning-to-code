@@ -1,0 +1,12 @@
+[
+ {"id": "hook",    "text": "This team lost a soccer game one hundred forty-nine to zero.", "pause": 0.2},
+ {"id": "twist",   "text": "And every single goal was an own goal.", "pause": 0.3},
+ {"id": "where",   "text": "It happened in Madagascar, in two thousand two.", "pause": 0.25},
+ {"id": "why",     "text": "In their last game, they were furious at the referee. They believed he cost them the title.", "pause": 0.25},
+ {"id": "protest", "text": "So in the next game, they protested.", "pause": 0.2},
+ {"id": "how",     "text": "Over and over, they kicked the ball into their own net.", "pause": 0.2},
+ {"id": "watch",   "text": "The other team just stood there and watched.", "pause": 0.25},
+ {"id": "rate",    "text": "That's about one goal every thirty-six seconds.", "pause": 0.25},
+ {"id": "ban",     "text": "Their coach got banned for three years.", "pause": 0.3},
+ {"id": "record",  "text": "And it's still a world record today.", "pause": 1.0}
+]

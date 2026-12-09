@@ -5,6 +5,7 @@ in the series after [`../soccer-short`](../soccer-short) (why a soccer ball curv
 
 **The finished video:** [`why_goalkeepers_should_stop_diving.mp4`](why_goalkeepers_should_stop_diving.mp4)
 **Cover image:** [`cover.jpg`](cover.jpg)
+**Next in the series:** [`../own-goals-short`](../own-goals-short) (the team that lost 149–0 on purpose)
 
 ## What's in it
 

@@ -1,0 +1,6 @@
+{
+  "name": "own-goals-short",
+  "private": true,
+  "type": "module",
+  "description": "The team that lost 149-0 by scoring only own goals: a 3D explainer short. Reuses ../soccer-short/scene and its three.js install."
+}
