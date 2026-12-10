@@ -1,0 +1,6 @@
+{
+  "name": "barbados-short",
+  "private": true,
+  "type": "module",
+  "description": "Barbados v Grenada 1994: the team that scored an own goal on purpose to win. A 3D explainer short. Reuses ../soccer-short/scene and its three.js install."
+}

@@ -81,20 +81,24 @@ export function makeBall(renderer, radius = BALL_R) {
 
 // ---------- pitch ----------
 const FIELD = { x0: -50, x1: 50, z0: -16, z1: 84 };
-function grassTexture(renderer) {
+// fullPitch: the whole 105 m pitch, with the second goal's markings at z = 105
+const FIELD_FULL = { x0: -50, x1: 50, z0: -16, z1: 121 };
+export const PITCH_LEN = 105;
+function grassTexture(renderer, F = FIELD, full = false) {
   const S = 4096;
-  const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const pxPerM = S / (F.x1 - F.x0);
+  const SZ = Math.round((F.z1 - F.z0) * pxPerM);
+  const c = document.createElement('canvas'); c.width = S; c.height = SZ;
   const ctx = c.getContext('2d');
   const r = rng(3);
-  const pxPerM = S / (FIELD.x1 - FIELD.x0);
-  const X = (x) => (x - FIELD.x0) * pxPerM, Z = (z) => (z - FIELD.z0) * pxPerM;
+  const X = (x) => (x - F.x0) * pxPerM, Z = (z) => (z - F.z0) * pxPerM;
   // mowing stripes (across the pitch, every 5.5 m from the goal line)
-  for (let i = -4; i < 20; i++) {
+  for (let i = -4; i < (full ? 23 : 20); i++) {
     ctx.fillStyle = i % 2 === 0 ? '#3c8a37' : '#47993f';
     ctx.fillRect(0, Z(i * 5.5), S, 5.5 * pxPerM + 1);
   }
   // grain
-  const img = ctx.getImageData(0, 0, S, S);
+  const img = ctx.getImageData(0, 0, S, SZ);
   for (let k = 0; k < img.data.length; k += 4) {
     const n = (r() - 0.5) * 26;
     img.data[k] += n * 0.6; img.data[k + 1] += n; img.data[k + 2] += n * 0.4;
@@ -103,14 +107,26 @@ function grassTexture(renderer) {
   // soft blotches
   for (let i = 0; i < 900; i++) {
     ctx.fillStyle = `rgba(${r() < 0.5 ? '20,60,20' : '120,160,70'},${0.03 + r() * 0.04})`;
-    ctx.beginPath(); ctx.arc(r() * S, r() * S, 10 + r() * 60, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(r() * S, r() * SZ, 10 + r() * 60, 0, Math.PI * 2); ctx.fill();
   }
   // lines
   ctx.strokeStyle = 'rgba(245,245,240,0.92)';
   ctx.lineWidth = 0.12 * pxPerM;
   const line = (pts) => { ctx.beginPath(); pts.forEach(([x, z], i) => (i ? ctx.lineTo(X(x), Z(z)) : ctx.moveTo(X(x), Z(z)))); ctx.stroke(); };
   line([[-34, 0], [34, 0]]);                                   // goal line
-  line([[-34, 0], [-34, 84]]); line([[34, 0], [34, 84]]);      // touchlines
+  const zEnd = full ? PITCH_LEN : 84;
+  line([[-34, 0], [-34, zEnd]]); line([[34, 0], [34, zEnd]]);  // touchlines
+  if (full) { // the far end: the same markings, mirrored
+    const L2 = PITCH_LEN;
+    line([[-34, L2], [34, L2]]);
+    line([[-20.16, L2], [-20.16, L2 - 16.5], [20.16, L2 - 16.5], [20.16, L2]]);
+    line([[-9.16, L2], [-9.16, L2 - 5.5], [9.16, L2 - 5.5], [9.16, L2]]);
+    const a2 = Math.acos(5.5 / 9.15);
+    ctx.beginPath(); ctx.arc(X(0), Z(L2 - 11), 9.15 * pxPerM, -Math.PI / 2 - a2, -Math.PI / 2 + a2); ctx.stroke();
+    ctx.fillStyle = 'rgba(245,245,240,0.92)';
+    ctx.beginPath(); ctx.arc(X(0), Z(L2 - 11), 0.15 * pxPerM, 0, Math.PI * 2); ctx.fill();
+    for (const sx of [-34, 34]) { ctx.beginPath(); ctx.arc(X(sx), Z(L2), 1 * pxPerM, sx < 0 ? -Math.PI / 2 : Math.PI, sx < 0 ? 0 : Math.PI * 1.5); ctx.stroke(); }
+  }
   line([[-20.16, 0], [-20.16, 16.5], [20.16, 16.5], [20.16, 0]]); // penalty box
   line([[-9.16, 0], [-9.16, 5.5], [9.16, 5.5], [9.16, 0]]);   // six-yard box
   line([[-34, 52.5], [34, 52.5]]);                              // halfway
@@ -201,11 +217,12 @@ export function makeStadium(renderer, opts = {}) {
   scene.add(sun, sun.target);
 
   // pitch
+  const F = opts.fullPitch ? FIELD_FULL : FIELD;
   const grass = new THREE.Mesh(
-    new THREE.PlaneGeometry(FIELD.x1 - FIELD.x0, FIELD.z1 - FIELD.z0),
-    new THREE.MeshStandardMaterial({ map: grassTexture(renderer), roughness: 0.95 }));
+    new THREE.PlaneGeometry(F.x1 - F.x0, F.z1 - F.z0),
+    new THREE.MeshStandardMaterial({ map: grassTexture(renderer, F, !!opts.fullPitch), roughness: 0.95 }));
   grass.rotation.x = -Math.PI / 2;
-  grass.position.set((FIELD.x0 + FIELD.x1) / 2, 0, (FIELD.z0 + FIELD.z1) / 2);
+  grass.position.set((F.x0 + F.x1) / 2, 0, (F.z0 + F.z1) / 2);
   grass.receiveShadow = true;
   scene.add(grass);
   const outer = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x2f6b2b, roughness: 1 }));
@@ -247,9 +264,13 @@ export function makeStadium(renderer, opts = {}) {
   const boardMat = new THREE.MeshStandardMaterial({ map: btex, roughness: 0.5, emissive: 0xffffff, emissiveMap: btex, emissiveIntensity: 0.25 });
   const back = new THREE.Mesh(new THREE.BoxGeometry(70, 0.9, 0.15), [0, 0, 0, 0, boardMat, boardMat].map((m) => m || new THREE.MeshStandardMaterial({ color: 0x111111 })));
   back.position.set(0, 0.45, -5.5); back.castShadow = true; scene.add(back);
+  if (opts.fullPitch) {
+    const back2 = back.clone(); back2.position.set(0, 0.45, PITCH_LEN + 5.5); back2.rotation.y = Math.PI; scene.add(back2);
+  }
   for (const sx of [-1, 1]) {
-    const sb = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.9, 90), new THREE.MeshStandardMaterial({ color: 0x0b3d91 }));
-    sb.position.set(sx * 38, 0.45, 40); scene.add(sb);
+    const len = opts.fullPitch ? 126 : 90;
+    const sb = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.9, len), new THREE.MeshStandardMaterial({ color: 0x0b3d91 }));
+    sb.position.set(sx * 38, 0.45, opts.fullPitch ? PITCH_LEN / 2 : 40); scene.add(sb);
   }
 
   return { scene, sun, hemi };

@@ -1,0 +1,12 @@
+[
+ {"id": "hook",   "text": "This team scored an own goal on purpose.", "pause": 0.12},
+ {"id": "genius", "text": "And it was genius.", "pause": 0.3},
+ {"id": "need",   "text": "In nineteen ninety-four, Barbados had to beat Grenada by two goals.", "pause": 0.2},
+ {"id": "late",   "text": "But late in the game, they only led two to one.", "pause": 0.25},
+ {"id": "rule",   "text": "And in this tournament, a goal in extra time counted double.", "pause": 0.25},
+ {"id": "og",     "text": "So Barbados scored on themselves, to force extra time.", "pause": 0.25},
+ {"id": "either", "text": "Now Grenada could score in either net to knock them out.", "pause": 0.15},
+ {"id": "both",   "text": "So Barbados defended both goals!", "pause": 0.3},
+ {"id": "win",    "text": "They held on, scored in extra time, and won four to two.", "pause": 0.25},
+ {"id": "loop",   "text": "All thanks to this.", "pause": 0.6}
+]

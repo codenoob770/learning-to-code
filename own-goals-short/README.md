@@ -6,6 +6,7 @@ A 29-second vertical video (1080×1920, 30 fps) for a soccer account, the third 
 
 **The finished video:** [`the_team_that_lost_149_0.mp4`](the_team_that_lost_149_0.mp4)
 **Cover image:** [`cover.jpg`](cover.jpg)
+**Next in the series:** [`../barbados-short`](../barbados-short) (the own goal that won the game)
 
 The first two videos were around 45–50 seconds. This one is built to be watched all the way through
 (and again):
