@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf8"><style>
+@font-face{font-family:F;src:url(/find-the-soccer-players/build/fredoka.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#111;font-family:F,"Noto Color Emoji",sans-serif}#s{position:relative;overflow:hidden;background:#7db2e8 center/cover}
+.t{position:absolute;inset:0;display:flex;line-height:1.02;overflow:visible}</style><div id="s"></div>
+<script type="importmap">{"imports":{"three":"/soccer-short/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const av = Object.fromEntries((await (await fetch('../build/avatars.json')).json()).map(a => [a.id, a]));
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+const box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(.5, .5, 1, 28).rotateZ(Math.PI / 2), ball = new THREE.SphereGeometry(.5, 20, 14);
+function portrait(o, w, h, dark) {
+  const sc = new THREE.Scene(), g = new THREE.Group(), small = o.model === 'kante' ? 1 / .66 : 1;
+  for (const p of av[o.model].parts) { if (o.bust && p.cf[1] * small < 2.05) continue; const m = new THREE.Mesh(p.sh === 'Cylinder' ? cyl : p.sh === 'Block' ? box : ball, new THREE.MeshLambertMaterial({ color: '#' + p.col })); const [x, y, z, a, b, c, d, e, f, k, l, i] = p.cf; m.matrixAutoUpdate = false; m.matrix.set(a * p.s[0], b * p.s[1], c * p.s[2], x, d * p.s[0], e * p.s[1], f * p.s[2], y, k * p.s[0], l * p.s[1], i * p.s[2], z, 0, 0, 0, 1); g.add(m); }
+  g.scale.setScalar(small); const t = o.turn; g.rotation.y = Math.atan2(t[5], t[11]); sc.add(g, new THREE.AmbientLight(0xbababe, 2.2)); const l = new THREE.DirectionalLight(0xfffaf0, 1.6); l.position.set(.5, 1, .9); sc.add(l);
+  const cam = new THREE.PerspectiveCamera(30, w / h, .1, 100); if (o.bust) { cam.position.set(1.3, 5, 10.2); cam.lookAt(.1, 4.55, 0); } else { cam.position.set(0, 4.6, 14); cam.lookAt(.1, 3.3, 0); }
+  R.setSize(w * 2, h * 2); R.render(sc, cam); const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0); if (dark) { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); } c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; return c;
+}
+const kids = o => Array.isArray(o.kids) ? o.kids : [], kid = (o, c) => kids(o).find(k => k.class === c), al = { Left: 'flex-start', Center: 'center', Right: 'flex-end', Top: 'flex-start', Bottom: 'flex-end' };
+const mul = (a, b) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * parseInt(b.slice(i, i + 2), 16) / 255).toString(16).padStart(2, '0')).join('');
+const rgba = (c, t) => { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${1 - (t || 0)})`; };
+const texts = [], views = [];
+function el(o, flow) {
+  const d = document.createElement('div'), [sx, ox, sy, oy] = o.Size, [px, qx, py, qy] = o.Position, [ax, ay] = o.AnchorPoint, sc = kid(o, 'UIScale'), st = d.style;
+  st.cssText = `position:${flow ? 'relative' : 'absolute'};width:calc(${sx * 100}% + ${ox}px);height:calc(${sy * 100}% + ${oy}px);z-index:${o.ZIndex};flex:none`;
+  if (!flow) { st.left = `calc(${px * 100}% + ${qx}px)`; st.top = `calc(${py * 100}% + ${qy}px)`; }
+  st.transform = `translate(${-ax * 100}%,${-ay * 100}%) rotate(${o.Rotation}deg) scale(${sc ? sc.Scale : 1})`; st.transformOrigin = `${ax * 100}% ${ay * 100}%`;
+  const g = kid(o, 'UIGradient'), c = kid(o, 'UICorner'); if (o.BackgroundTransparency < 1) st.background = g ? `linear-gradient(${g.Rotation + 90}deg,${g.Color.map(k => `${mul(o.BackgroundColor3, k[1])} ${k[0] * 100}%`)})` : rgba(o.BackgroundColor3, o.BackgroundTransparency);
+  if (c) st.borderRadius = c.CornerRadius[0] ? c.CornerRadius[0] * 100 + '%' : c.CornerRadius[1] + 'px';
+  const isText = o.class === 'TextLabel', stroke = kid(o, 'UIStroke'); if (stroke && !isText) st.boxShadow = `0 0 0 ${stroke.Thickness}px ${stroke.Color}`;
+  if (o.ClipsDescendants) st.overflow = 'hidden';
+  if (isText && o.Text && o.TextTransparency < 1) { const t = document.createElement('div'), s = document.createElement('span'); t.className = 't'; s.textContent = o.Text; t.append(s); t.style.justifyContent = al[o.TextXAlignment]; t.style.alignItems = al[o.TextYAlignment]; s.style.cssText = `text-align:${o.TextXAlignment.toLowerCase()};color:${rgba(o.TextColor3, o.TextTransparency)};${stroke ? `-webkit-text-stroke:${stroke.Thickness * 2}px ${rgba(stroke.Color, stroke.Transparency)};paint-order:stroke fill` : ''}`; d.append(t); texts.push([t, s, kid(o, 'UITextSizeConstraint')?.MaxTextSize || 100]); }
+  if (o.class === 'ViewportFrame') { views.push([d, o]); return d; }
+  const list = kid(o, 'UIListLayout'), pad = kid(o, 'UIPadding'); let into = d; const scroll = o.class === 'ScrollingFrame';
+  if (scroll || list || pad) { into = document.createElement('div'); into.style.cssText = `position:absolute;left:0;right:0;top:${scroll ? -o.CanvasPosition[1] : 0}px;height:100%`; if (list) into.style.cssText += `;display:flex;flex-direction:column;gap:${list.Padding[1]}px;align-items:${al[list.HorizontalAlignment]};padding-top:${pad ? pad.PaddingTop[1] : 0}px`; d.append(into); if (scroll) st.overflow = 'hidden'; }
+  let ks = kids(o).filter(k => k.Size); if (list) ks = ks.toSorted((a, b) => a.LayoutOrder - b.LayoutOrder); for (const k of ks) into.append(el(k, !!list));
+  return d;
+}
+window.draw = async (guis, w, h) => {
+  await document.fonts.load('20px F'); const s = document.getElementById('s'); s.replaceChildren(); s.style.width = w + 'px'; s.style.height = h + 'px'; texts.length = views.length = 0;
+  for (const g of guis.sort((a, b) => a.DisplayOrder - b.DisplayOrder)) { const f = document.createElement('div'); f.style.cssText = `position:absolute;left:0;right:0;bottom:0;top:${g.IgnoreGuiInset ? 0 : 58}px;z-index:${g.DisplayOrder}`; for (const k of kids(g)) if (k.Size) f.append(el(k)); s.append(f); }
+  const clipped = [];
+  for (const [t, sp, max] of texts) { let lo = 4, hi = max; const W = t.clientWidth, H = t.clientHeight; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; sp.style.fontSize = m + 'px'; const fits = sp.scrollWidth <= W + 1 && sp.offsetWidth <= W + 1 && sp.offsetHeight <= H * 1.08 && !brokenWord(sp, W); fits ? lo = m : hi = m; } sp.style.fontSize = lo + 'px'; const real = lo * t.getBoundingClientRect().height / (H || 1); if (H && real < 9.5 && t.getBoundingClientRect().height) clipped.push(sp.textContent.slice(0, 40) + ' = ' + real.toFixed(1) + 'px'); }
+  for (const [d, o] of views) { const w = d.clientWidth, h = d.clientHeight, b = d.getBoundingClientRect(); if (w && b.bottom > 0 && b.top < 800) { const c = portrait(o, w, h, o.ImageColor3 === '#000000'); c.style.opacity = 1 - o.ImageTransparency; d.append(c); } }
+  return clipped;
+};
+const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; document.body.append(probe);
+function brokenWord(sp, W) { probe.style.fontSize = sp.style.fontSize; return sp.textContent.split(' ').some(w => { probe.textContent = w; return probe.offsetWidth > W + 1; }); }
+window.ready = true;
+</script>
