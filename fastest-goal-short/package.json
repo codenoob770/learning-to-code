@@ -1,0 +1,6 @@
+{
+  "name": "fastest-goal-short",
+  "private": true,
+  "type": "module",
+  "description": "The fastest goal on record (3.69 s, Damian Mori, 1995). A 3D explainer short whose opening runs in real time. Reuses ../soccer-short/scene and its three.js install."
+}

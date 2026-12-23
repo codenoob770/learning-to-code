@@ -368,11 +368,11 @@ function headField(E, look) {
     return hypot(x - t * w, y - yy, z - zz) - r * (1 - 0.6 * t * t);
   };
   const lids = (ax, y, z) => { // eyelids: a thin shell over the eyeball with a big round opening
-    const ex = ax - EYE.x, ey = y - EYE.y, ez = z - EYE.z, r = hypot(ex, ey, ez);
+    const ex = ax - EYE.x, ey = y - EYE.y, ez = z - EYE.z - 0.0095 * blink, r = hypot(ex, ey, ez); // closed lids lie flatter
     const c = ex / EYE.r, almond = sqrt(max(0, 1 - (c * 0.98) ** 2));
     const shut = 1 - blink, glare = 0.3 * max(0, -brow);
-    const topY = EYE.r * ((0.6 + 0.3 * wide - glare) * almond - sad * c * 0.2 + glare * c * 0.6) * shut - 0.006 * blink;
-    const botY = -EYE.r * ((0.62 + 0.14 * wide - 0.24 * max(0, smile - 0.35) - 0.3 * glare) * almond) * shut - 0.0065 * blink;
+    const topY = EYE.r * ((0.6 + 0.3 * wide - glare) * almond - sad * c * 0.2 + glare * c * 0.6) * shut - (0.0085 - 0.0065 * c * c) * blink;
+    const botY = -EYE.r * ((0.62 + 0.14 * wide - 0.24 * max(0, smile - 0.35) - 0.3 * glare) * almond) * shut - (0.009 - 0.0065 * c * c) * blink;
     const openD = max(ey - topY, botY - ey);                     // < 0 inside the opening
     parts.lash = ez < 0 && abs(c) < 0.97 ? hypot(max(0, abs(ey - topY - 0.0006) - 0.0006), 0) + abs(r - EYE.r - 0.0024) * 0.3 : 1;
     const shell = r - (EYE.r + 0.0024);
@@ -623,5 +623,6 @@ export function setFace(h, e = {}) {
   const key = Object.keys(NEUTRAL).map((k) => E[k].toFixed(1)).join();
   if (!h.faces.has(key)) h.faces.set(key, headGeo(h.look, E, h.q > 1 ? 1.7 : 1));
   h.face.geometry = h.faces.get(key);
+  for (const g of h.eyes) g.visible = E.blink < 0.95;
   for (const g of h.eyes) g.rotation.set((e.eyeY ?? 0) * 0.4, -(e.eyeX ?? 0) * 0.5, 0); // where the eyes look: eyeX > 0 = his right
 }

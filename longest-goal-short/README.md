@@ -8,6 +8,7 @@ A 27-second vertical video (1080×1920, 30 fps) for a soccer account, the fifth 
 
 **The finished video:** [`the_96_meter_goal.mp4`](the_96_meter_goal.mp4)
 **Cover image:** [`cover.jpg`](cover.jpg)
+**Next in the series:** [`../fastest-goal-short`](../fastest-goal-short) (the fastest goal: 3.69 seconds)
 
 Why this topic:
 

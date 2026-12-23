@@ -1,0 +1,11 @@
+[
+ {"id": "hook",  "text": "Before I finish this sentence, this guy is gonna score a goal.", "pause": 0.3, "speed": 1.01},
+ {"id": "rec",   "text": "Three point six nine seconds. The official world record!", "pause": 0.26},
+ {"id": "bolt",  "text": "In that time, even Usain Bolt can't run thirty meters.", "pause": 0.28},
+ {"id": "how",   "text": "How? He saw the goalie standing way off his line.", "pause": 0.2},
+ {"id": "shot",  "text": "So his teammate tapped it, and he shot from the middle of the field!", "pause": 0.22},
+ {"id": "old",   "text": "The game wasn't even four seconds old!", "pause": 0.28},
+ {"id": "cup",   "text": "That's about three times faster than the fastest World Cup goal.", "pause": 0.28},
+ {"id": "win",   "text": "And the craziest part? His team didn't even win.", "pause": 0.3},
+ {"id": "loop",  "text": "Did you blink? Okay, one more time.", "pause": 0.1}
+]
