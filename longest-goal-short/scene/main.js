@@ -316,11 +316,11 @@ for (const p of Object.values(patch)) S.add(p);
 
 const AMBER = { base: '#ffab22', trim: '#141414', sleeves: '#ffab22', panel: '#1a1a1a', numColor: '#ffffff', crest: '#ffffff' };
 const RED = { base: '#d3132a', stripes: '#ffffff', sleeves: '#ffffff', trim: '#d3132a', numColor: '#ffffff' };
-const king = makeAthlete(renderer, { long: true, kit: { base: '#1fc263', panel: '#118a47', trim: '#0b5a2e', number: 1, name: 'KING' }, shorts: 0x161616, socks: 0x1fc263, gloves: 0xff7a1a, boots: 0xff5a1f, skin: 0xe2ac88, hair: 0x3a2413, beard: 0.3, hairStyle: 'short', iris: 0x4a7f9c });
-const keeper = makeAthlete(renderer, { long: true, kit: { base: '#38b6ff', panel: '#1a7fd0', trim: '#0d3f73', number: 1 }, shorts: 0x0d3f73, socks: 0x38b6ff, gloves: 0xf4f4f4, boots: 0x222222, skin: 0xe8b795, hair: 0xb98a4a, beard: 0, hairStyle: 'swept', iris: 0x3d7a4a });
+const king = makeAthlete(renderer, { long: true, kit: { base: '#1fc263', panel: '#118a47', trim: '#0b5a2e', number: 1, name: 'KING' }, shorts: 0x161616, socks: 0x1fc263, gloves: 0xff7a1a, boots: 0xff5a1f, skin: 0xf2a878, hair: 0x4a2c17, hairStyle: 'short', iris: 0x6b4526 });
+const keeper = makeAthlete(renderer, { long: true, kit: { base: '#38b6ff', panel: '#1a7fd0', trim: '#0d3f73', number: 1 }, shorts: 0x0d3f73, socks: 0x38b6ff, gloves: 0xf4f4f4, boots: 0x222222, skin: 0xf4b48c, hair: 0xc08a3e, hairStyle: 'swept', iris: 0x3f7a55 });
 const LOOKS = [
-  { skin: 0x7a4a2a, hair: 0x0c0a09, hairStyle: 'curly', iris: 0x3a2210 }, { skin: 0xe6b08c, hair: 0x7a3d17, hairStyle: 'messy', iris: 0x4f7f5a, beard: 0.4 },
-  { skin: 0x5a3418, hair: 0x0a0908, hairStyle: 'fade', iris: 0x2e1a0c, beard: 0.5 }, { skin: 0xd9a27c, hair: 0x18120d, hairStyle: 'swept', iris: 0x5b3a1c },
+  { skin: 0x7a4a2a, hair: 0x0c0a09, hairStyle: 'curly', iris: 0x3a2210 }, { skin: 0xf0ab80, hair: 0x7a3d17, hairStyle: 'messy', iris: 0x4f7f5a },
+  { skin: 0x5a3418, hair: 0x0a0908, hairStyle: 'fade', iris: 0x2e1a0c }, { skin: 0xe6a273, hair: 0x18120d, hairStyle: 'swept', iris: 0x5b3a1c },
   { skin: 0xc68a5c, hair: 0x120d0a, hairStyle: 'short', iris: 0x3a2210 },
 ];
 const amber = LOOKS.map((l, i) => makeAthlete(renderer, { ...l, kit: { ...AMBER, number: [9, 7, 4, 10, 6][i] }, shorts: 0x141414, socks: 0x141414, boots: [0xf2f2f2, 0x2f7bff, 0xffe14a, 0xff3b6b, 0xf2f2f2][i], quality: i < 4 ? 1 : 2 }));
@@ -453,7 +453,7 @@ const HOOK_POS = V(0.5, 0.3, 93.7), HOOK_LOOK = V(0.14, 1.0, 97.2), HOOK_FOV = 4
 function hookPeople(a, t) {
   poseKicker(RIG, a, 1.9, 4.3);
   const up = smooth(0, 0.45, a);
-  eye(king, { brow: -0.9 + 1.4 * up, wide: 0.1 + 0.5 * up, open: 0.6 * up, smile: -0.3, eyeY: a < 0 ? 0.25 : -0.4 });
+  eye(king, { brow: -0.7 + 1.2 * up, wide: 0.1 + 0.5 * up, open: 0.6 * up, smile: 0.1, eyeY: a < 0 ? 0.25 : -0.4 });
 }
 const hook = {
   blur: (t) => (t > HOOK_TK - 0.1 ? 6 : 5),

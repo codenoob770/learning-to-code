@@ -12,7 +12,7 @@ const L = { thigh: 0.44, shin: 0.43, ankle: 0.07 };
 const HIP_Y = L.thigh + L.shin + L.ankle;           // 0.94 m: hip height when standing
 const SH = { x: 0.19, y: 0.48 }, ELBOW = 0.29, HEAD_Y = 0.6;
 const BIND = { arm: 0.72, leg: 0.1 };                // the pose the body is sculpted in: arms and legs apart
-const HEAD_SCALE = 1.14;                             // a slightly big head reads better on a phone
+const HEAD_SCALE = 1.24;                             // a slightly big, cartoony head reads better on a phone and looks friendlier
 
 // ---------------------------------------------------------------- distance functions
 const { sqrt, abs, min, max, sin, cos, hypot, exp, PI } = Math;
@@ -265,7 +265,7 @@ function toGeometry(M, o) {
     const lo = o.aoMin ?? 0.4, k = lo + (1 - lo) * ao(o.ao ?? sdBody, x, y, z, nx, ny, nz, o.aoR ?? 0.1);
     const c = o.color ? o.color(x, y, z, nx, ny, nz) : [1, 1, 1];
     white[q] = c[0] === 0.95 ? 1 : 0;
-    col[q * 3] = c[0] * k; col[q * 3 + 1] = c[1] * k; col[q * 3 + 2] = c[2] * k;
+    col[q * 3] = c[0] * (o.warm ? k ** 0.55 : k); col[q * 3 + 1] = c[1] * k; col[q * 3 + 2] = c[2] * k; // warm: skin glows a little red in its shadows
     if (o.bones) weights(o.bones(x, y, z), x, y, z).forEach(([i, v], j) => { si[q * 4 + j] = i; sw[q * 4 + j] = v; });
   }
   const g = new THREE.BufferGeometry();
@@ -354,73 +354,68 @@ function bodyGeo(part, q) { // q = quality: 1 for close-ups, 2 for people in the
 
 // ---------------------------------------------------------------- the head
 // expression: open (mouth 0..1), smile (-1..1), wide (eyes -0.6..1), brow (-1 angry .. 1 raised), sad (0..1), blink (0..1), pucker (0..1)
-const EYE = { x: 0.0325, y: 0.11, z: -0.0665, r: 0.0205 };
-export const NEUTRAL = { open: 0, smile: 0.15, wide: 0, brow: 0, sad: 0, blink: 0, pucker: 0 };
+const EYE = { x: 0.0345, y: 0.1115, z: -0.0595, r: 0.0272 };
+export const NEUTRAL = { open: 0, smile: 0.35, wide: 0, brow: 0, sad: 0, blink: 0, pucker: 0 };
 function headField(E, look) {
   const { open, smile, wide, brow, sad, blink, pucker } = E;
-  const jd = 0.026 * open, w = 0.0235 * (1 + 0.28 * max(0, smile) - 0.38 * pucker - 0.12 * open), sy = 0.0085 * smile;
-  const my = 0.0465, cz = -0.0795 + 0.004 * max(0, smile), up = my + 0.0045 + 0.004 * open, dn = my - 0.005 - jd * 0.95;
+  const jd = 0.027 * open, w = 0.0285 * (1 + 0.26 * max(0, smile) - 0.42 * pucker - 0.2 * open * (1 - max(0, smile))), sy = 0.0115 * smile;
+  const my = 0.0535, up = my + 0.0022 + 0.0035 * open, dn = my - 0.0026 - jd * 0.82;
   const bw = look.build ?? 1;
   const parts = {};
-  const mouthZ = (x) => -0.0905 + 0.0245 * (x / 0.026) ** 2 * 0.62;      // the lips curve around the teeth
+  const mouthZ = (x) => -0.0868 + 0.0165 * (x / 0.028) ** 2;             // the lips curve around the teeth
   const lipSeg = (x, y, z, y0, r) => { // an arc from corner to corner, x is |x|
-    const t = cl(x / w), yc = my + sy, yy = y0 + (yc - y0) * t ** 2.2, zz = mouthZ(t * w);
-    return hypot(x - t * w, (y - yy) * 1.0, z - zz) - r * (1 - 0.62 * t * t);
+    const t = cl(x / w), yc = my + sy, yy = y0 + (yc - y0) * t ** 2, zz = mouthZ(t * w);
+    return hypot(x - t * w, y - yy, z - zz) - r * (1 - 0.6 * t * t);
   };
-  const lids = (ax, y, z) => { // eyelids: a thin shell over the eyeball with an almond opening
-    const ex = ax - EYE.x, ey = y - EYE.y, ez = z - EYE.z;
-    const r = hypot(ex, ey, ez);
-    const c = ex / EYE.r, almond = sqrt(max(0, 1 - (c * 0.93) ** 2));
-    const topY = EYE.r * ((0.44 + 0.34 * wide) * almond - 0.01 + sad * c * -0.16 * (c > 0 ? 1 : 0.4)) * (1 - blink) - 0.005 * blink;
-    const botY = -EYE.r * ((0.46 + 0.14 * wide - 0.2 * max(0, smile)) * almond) * (1 - blink * 0.75) - 0.005 * blink;
-    const shell = r - (EYE.r + 0.0026);
+  const lids = (ax, y, z) => { // eyelids: a thin shell over the eyeball with a big round opening
+    const ex = ax - EYE.x, ey = y - EYE.y, ez = z - EYE.z, r = hypot(ex, ey, ez);
+    const c = ex / EYE.r, almond = sqrt(max(0, 1 - (c * 0.98) ** 2));
+    const shut = 1 - blink, glare = 0.3 * max(0, -brow);
+    const topY = EYE.r * ((0.6 + 0.3 * wide - glare) * almond - sad * c * 0.2 + glare * c * 0.6) * shut - 0.006 * blink;
+    const botY = -EYE.r * ((0.62 + 0.14 * wide - 0.24 * max(0, smile - 0.35) - 0.3 * glare) * almond) * shut - 0.0065 * blink;
     const openD = max(ey - topY, botY - ey);                     // < 0 inside the opening
-    return ez < 0.006 ? smax(shell, -openD, 0.003) : shell;
+    parts.lash = ez < 0 && abs(c) < 0.97 ? hypot(max(0, abs(ey - topY - 0.0006) - 0.0006), 0) + abs(r - EYE.r - 0.0024) * 0.3 : 1;
+    const shell = r - (EYE.r + 0.0024);
+    return ez < 0.006 ? smax(shell, -openD, 0.002) : shell;
   };
   const sd = (x, y, z) => {
     const ax = abs(x);
-    let d = ell(x, y, z, 0, 0.137, 0.012, 0.0775, 0.086, 0.094);                      // skull
-    d = smin(d, ell(x, y, z, 0, 0.092, -0.018, 0.0665 * bw, 0.08, 0.07), 0.03);       // face
-    d = smin(d, ell(x, y, z, 0, 0.046 - jd * 0.55, -0.03, 0.053 * bw, 0.042, 0.052), 0.03); // jaw
-    d = smin(d, cone(ax, y, z, 0.052 * bw, 0.06 - jd * 0.3, 0.004, 0.012, 0.02 * bw, 0.017 - jd * 0.95, -0.062, 0.014), 0.03);
-    d = smin(d, sph(x, y, z, 0, 0.0165 - jd, -0.0705, 0.0185), 0.02);                  // chin
-    d = smin(d, ell(ax, y, z, 0.041, 0.078 + 0.004 * max(0, smile), -0.056, 0.025, 0.021, 0.021), 0.03); // cheeks
-    if (smile > 0.3) d = smin(d, ell(ax, y, z, 0.038, 0.069 + 0.006 * smile, -0.066, 0.014, 0.013, 0.013 * smile), 0.022);
-    // eye sockets
-    d = smax(d, -ell(ax, y, z, 0.0325, 0.111, -0.093, 0.0225, 0.0165, 0.0165), 0.018);
-    // brow ridge
-    d = smin(d, cone(ax, y, z, 0.006, 0.137 + brow * 0.003, -0.081, 0.0075, 0.044, 0.139 + brow * 0.003, -0.066, 0.0065), 0.018);
-    // nose
-    d = smin(d, cone(x, y, z, 0, 0.12, -0.0825, 0.006, 0, 0.0855, -0.1015, 0.0098), 0.014);
-    d = smin(d, ell(ax, y, z, 0.0095, 0.082, -0.0935, 0.0067, 0.0064, 0.0088), 0.009);
-    d = smax(d, -ell(ax, y, z, 0.0056, 0.0752, -0.0955, 0.0032, 0.003, 0.0045), 0.003);
-    d = smin(d, lids(ax, y, z), 0.0055);
-    // mouth: muzzle, cavity, lips
-    d = smin(d, ell(x, y, z, 0, my, -0.066, 0.031, 0.026 + jd * 0.5, 0.0235), 0.018);
-    const cy = (up + dn) / 2 + sy * 0.25, ch = max(0.0006, (up - dn) / 2 - 0.0025);
-    const cav = ell(x, y - sy * (ax / w) ** 2 * 0.8, z, 0, cy, cz, w * 0.94, ch, 0.03);
-    if (open > 0.03) d = smax(d, -cav, 0.004);
-    const lu = lipSeg(ax, y, z, up, 0.0049), ld = lipSeg(ax, y, z, dn, 0.0058);
+    let d = ell(x, y, z, 0, 0.137, 0.012, 0.0785, 0.085, 0.092);                      // skull
+    d = smin(d, ell(x, y, z, 0, 0.095, -0.016, 0.0695 * bw, 0.076, 0.069), 0.03);     // face
+    d = smin(d, ell(x, y, z, 0, 0.055 - jd * 0.72, -0.027, 0.0515 * bw, 0.04 + jd * 0.12, 0.049), 0.034); // jaw
+    d = smin(d, sph(x, y, z, 0, 0.0275 - jd * 0.8, -0.063, 0.0165 + jd * 0.1), 0.032);                // chin
+    d = smin(d, ell(ax, y, z, 0.0425, 0.0765 + 0.005 * max(0, smile), -0.053, 0.021, 0.0185, 0.0195 + 0.003 * max(0, smile)), 0.028); // round cheeks
+    d = smax(d, -ell(ax, y, z, EYE.x, EYE.y + 0.001, -0.093, 0.024, 0.0205, 0.0125), 0.016); // shallow eye sockets
+    // a small button nose
+    d = smin(d, cone(x, y, z, 0, 0.114, -0.0805, 0.0045, 0, 0.0895, -0.0955, 0.0088), 0.016);
+    d = smin(d, ell(ax, y, z, 0.0078, 0.0868, -0.0895, 0.0055, 0.0052, 0.0075), 0.008);
+    d = smin(d, lids(ax, y, z), 0.0045);
+    // mouth: cavity, lips, teeth and tongue
+    d = smin(d, ell(x, y, z, 0, my, -0.0635, 0.034, 0.024 + jd * 0.5, 0.0215), 0.022);
+    const cy = (up + dn) / 2, ch = max(0.0006, (up - dn) / 2 - 0.0012), curve = sy * (ax / w) ** 2;
+    const cav = ell(x, y - curve, z, 0, cy, -0.0775, w * 0.97, ch, 0.03);
+    if (open > 0.03) d = smax(d, -cav, 0.003);
+    const lu = lipSeg(ax, y, z, up, 0.0033), ld = lipSeg(ax, y, z, dn, 0.0042);
     d = smin(d, lu, 0.006); d = smin(d, ld, 0.006);
-    if (open <= 0.12) d = smax(d, -(hypot((y - my - sy * (ax / w) ** 2.2) * 1, max(0, ax - w * 0.8), max(0, z + 0.088)) - 0.0012 * (1 - 0.6 * cl(ax / w))), 0.0026); // the line between closed lips
+    parts.line = open <= 0.12 && ax < w * 1.04 && z < -0.05 ? abs(y - (up + dn) / 2 - (my + sy - (up + dn) / 2) * (ax / w) ** 2) : 1; // the line between closed lips
     if (open > 0.06) {
-      const arch = abs(hypot(x / 0.0235, (z + 0.058) / 0.0275) - 1) * 0.024 - 0.0028;
-      parts.teeth = smax(smax(arch, abs(y - (up - 0.0028)) - 0.0042, 0.002), z + 0.056, 0.002);
-      parts.tongue = ell(x, y, z, 0, dn + 0.001, -0.062, 0.0155, 0.0065, 0.022);
+      const arch = abs(hypot(x / 0.0275, (z + 0.0545) / 0.0275) - 1) * 0.026 - 0.003;
+      parts.teeth = smax(smax(arch, abs(y - curve * 0.8 - (up - 0.0046)) - 0.0052, 0.002), z + 0.05, 0.002);
+      parts.tongue = ell(x, y, z, 0, dn - 0.0005, -0.056, 0.0165, 0.0062, 0.02);
       d = min(d, parts.teeth, parts.tongue);
     } else { parts.teeth = parts.tongue = 1; }
-    // ears
-    let e = ell(ax, y, z, 0.0785, 0.103, 0.014, 0.0085, 0.031, 0.0195);
-    e = smax(e, -ell(ax, y, z, 0.0865, 0.107, 0.012, 0.0055, 0.019, 0.0105), 0.005);
+    // small ears
+    let e = ell(ax, y, z, 0.0795, 0.104, 0.012, 0.0085, 0.0245, 0.0165);
+    e = smax(e, -ell(ax, y, z, 0.0885, 0.107, 0.009, 0.006, 0.0145, 0.009), 0.005);
     d = smin(d, e, 0.008);
     // neck
-    d = smin(d, cone(x, y, z, 0, -0.075, 0.008, 0.05, 0, 0.055, 0.016, 0.046), 0.022);
-    d = smin(d, sph(x, y, z, 0, -0.018, -0.032, 0.012), 0.022);
-    // eyebrows (hair-coloured, slightly raised)
-    const by = 0.1435 + 0.0085 * brow, tilt = -0.0065 * min(0, brow) - 0.0095 * sad;   // tilt > 0: inner ends drop (angry)
-    parts.brow = smin(cone(ax, y, z, 0.0135, by - tilt + 0.0012, -0.0865, 0.0042, 0.031, by + 0.0035, -0.0815, 0.0046),
-      cone(ax, y, z, 0.031, by + 0.0035, -0.0815, 0.0046, 0.0495, by - 0.0055 + tilt * 0.4, -0.063, 0.0026), 0.003);
-    d = smin(d, parts.brow, 0.003);
+    d = smin(d, cone(x, y, z, 0, -0.075, 0.008, 0.044, 0, 0.055, 0.014, 0.0385), 0.02);
+    // eyebrows: soft arcs, hair-coloured
+    const by = 0.1505 + 0.009 * brow, tilt = -0.007 * min(0, brow) - 0.008 * sad;   // tilt > 0: inner ends drop (angry)
+    const zb = (X) => -0.0835 + 0.0145 * (X / 0.05) ** 2 + 0.25 * (by - 0.1505);
+    parts.brow = smin(cone(ax, y, z, 0.0155, by - tilt, zb(0.0155), 0.0032, 0.033, by + 0.0042, zb(0.033), 0.0036),
+      cone(ax, y, z, 0.033, by + 0.0042, zb(0.033), 0.0036, 0.0535, by - 0.004 + tilt * 0.4, zb(0.058), 0.0018), 0.004);
+    d = smin(d, parts.brow, 0.0025);
     parts.lip = min(lu, ld); parts.cav = cav;
     return d;
   };
@@ -428,28 +423,30 @@ function headField(E, look) {
 }
 function headGeo(look, E, q) {
   const F = headField(E, look), S = HEAD_SCALE;
-  const M = relax(polygonize(F.sd, [-0.098, -0.12, -0.132], [0.098, 0.236, 0.118], 0.0027 * q), q > 1 ? 1 : 2);
+  const M = relax(polygonize(F.sd, [-0.098, -0.12, -0.132], [0.098, 0.236, 0.118], 0.0021 * q), q > 1 ? 1 : 2);
   const skin = new THREE.Color(look.skin), hair = new THREE.Color(look.hair);
   const mixc = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
   const base = [skin.r, skin.g, skin.b], hc = [hair.r, hair.g, hair.b];
   const lum = skin.r * 0.5 + skin.g * 0.5;
-  const rosy = [base[0] * 1.02, base[1] * (0.7 + 0.12 * (1 - lum)), base[2] * (0.68 + 0.12 * (1 - lum))], lips = [base[0] * 0.8, base[1] * 0.46, base[2] * 0.44];
+  const rosy = [base[0] * 1.02, base[1] * (0.7 + 0.12 * (1 - lum)), base[2] * (0.68 + 0.12 * (1 - lum))], lips = [base[0] * 0.88, base[1] * 0.56, base[2] * 0.54], lash = [base[0] * 0.12, base[1] * 0.08, base[2] * 0.07], inside = [0.2, 0.035, 0.04];
   const g = toGeometry(M, {
-    ao: F.sd, aoR: 0.022, aoMin: 0.5,
+    ao: F.sd, aoR: 0.02, aoMin: 0.62, warm: true,
     color: (x, y, z) => {
       F.sd(x, y, z);
       const p = F.parts, ax = abs(x);
-      if (p.teeth < 0.0012) return [1.5, 1.45, 1.35];
+      if (p.teeth < 0.0012) return [1.35, 1.32, 1.25];
       if (p.tongue < 0.0008) return [0.62, 0.17, 0.17];
       let c = base;
-      c = mixc(c, rosy, 0.55 * exp(-(((ax - 0.045) / 0.02) ** 2 + ((y - 0.075) / 0.018) ** 2)) + 0.5 * exp(-((x / 0.013) ** 2 + ((y - 0.085) / 0.013) ** 2)) * (z < -0.09 ? 1 : 0) + (ax > 0.073 && y > 0.06 ? 0.4 : 0));
+      c = mixc(c, rosy, 0.5 * exp(-(((ax - 0.045) / 0.019) ** 2 + ((y - 0.079) / 0.015) ** 2)) + 0.4 * exp(-((x / 0.013) ** 2 + ((y - 0.088) / 0.011) ** 2)) * (z < -0.088 ? 1 : 0) + (ax > 0.073 && y > 0.06 ? 0.4 : 0));
       if (look.beard) { // stubble or beard: jaw, chin and upper lip
         const jaw = sstep(0.074, 0.05, y - 0.35 * max(0, z + 0.03) - 0.02 * sstep(0.05, 0.075, ax)) * sstep(-0.02, 0.0, y) * (z < 0.02 ? 1 : 0);
         const lipClear = sstep(0.002, 0.007, p.lip);
         c = mixc(c, hc, look.beard * jaw * lipClear);
       }
-      c = mixc(c, lips, 0.75 * sstep(0.0032, 0.0002, p.lip) * (z < -0.06 ? 1 : 0));
-      if (p.cav < 0.0009 && E.open > 0.06) c = mixc([0.16, 0.03, 0.035], c, sstep(-0.0065, 0.0012, p.lip - 0.004) * 0);
+      c = mixc(c, lips, 0.7 * sstep(0.003, 0.0004, p.lip) * (z < -0.05 ? 1 : 0));
+      if (E.open > 0.06) c = mixc(c, inside, sstep(0.0022, 0.0004, p.cav) * sstep(-0.0002, 0.0016, p.lip));
+      c = mixc(c, lash, 0.95 * sstep(0.0027, 0.001, p.line));
+      c = mixc(c, lash, sstep(0.0032, 0.0012, p.lash));
       c = mixc(c, hc, sstep(0.0022, 0.0004, p.brow));
       return c;
     },
@@ -458,27 +455,41 @@ function headGeo(look, E, q) {
   const pos = g.attributes.position; for (let i = 0; i < pos.array.length; i++) pos.array[i] *= S;
   return g;
 }
-// hair: a shell over the skull, cut along a hairline and combed with little ridges
+// hair: a thin cap on the sides, with chunky locks on top
+const LOCKS = {}; // style -> list of [x, y, z, r, tipX, tipY, tipZ, tipR]
+{
+  const onSkull = (a, b, k = 1) => [0.0785 * k * sin(a) * cos(b), 0.137 + 0.085 * k * cos(a), 0.012 - 0.092 * k * sin(a) * sin(b)]; // a: angle from the top, b: 90 degrees = front
+  const lock = (a, b, r, dx, dy, dz, r2 = 0.3) => { const p = onSkull(a, b, 0.94); return [...p, r, p[0] + dx, p[1] + dy, p[2] + dz, r * r2]; };
+  const R = rng(5), S = [], W = [], Z = [], C = [];
+  for (let j = 0; j < 5; j++) for (let i = -3; i <= 3; i++) {
+    const front = 1 - j / 4, z = -0.067 + j * 0.033, x = i * 0.0205 + (j % 2) * 0.01, e = 1 - (x / 0.082) ** 2 - ((z - 0.012) / 0.098) ** 2;
+    if (e <= 0.04) continue;
+    const y = 0.137 + 0.085 * sqrt(e) + 0.003 * front, u = (R() - 0.5) * 0.008, edge = abs(i) / 3;
+    if (z < -0.03 && y < 0.187) continue; // keep the forehead and eyebrows clear
+    S.push(j < 2 ? [x, y, z, 0.017, x + 0.016, y + 0.011 + 0.003 * j, z + 0.004, 0.0135] : [x, y, z, 0.017, x * 1.02 + 0.018 + u, y + (0.013 + 0.02 * front) * (1 - 0.45 * edge), z - 0.012 * front - 0.002 + u, 0.0055 + 0.0065 * front * front]); // short: brushed up into a small quiff
+    W.push(j < 1 ? [x, y, z, 0.0178, x + 0.02, y + 0.013, z + 0.004, 0.0135] : [x, y, z, 0.0178, x + 0.026 + u, y + (0.02 + 0.014 * front) * (1 - 0.45 * edge), z - 0.004 + u, 0.0055 + 0.0065 * front * front]);                             // swept: combed across
+    Z.push([x, y, z, 0.0165, x + (R() - 0.5) * 0.036, y + 0.014 + 0.014 * R(), z - 0.01 + (R() - 0.5) * 0.03, 0.0055]);                        // messy: every which way
+  }
+  for (let k = 0; k < 90; k++) { const a = Math.acos(1 - (k + 0.5) / 90 * 1.12), b = k * 2.39996, p = onSkull(a, b, 1.06); if (p[2] < -0.045 && p[1] < 0.186) continue; if (p[1] < 0.13 && abs(p[0]) > 0.055 && p[2] < 0.03) continue; C.push([...p, 0.0165 + 0.003 * R(), ...p, 0.0165]); } // curly: a cloud of little balls
+  Object.assign(LOCKS, { short: S, swept: W, messy: Z, curly: C, fade: [] });
+}
 function hairGeo(style, q) {
   return cached(`hair-${style}-${q}`, () => {
-    const st = { short: { t: 0.0085, r: 0.0018, front: 0.176 }, messy: { t: 0.015, r: 0.0045, front: 0.172 }, fade: { t: 0.006, r: 0.0008, front: 0.177 }, curly: { t: 0.02, r: 0.006, front: 0.17 }, swept: { t: 0.0135, r: 0.003, front: 0.175 } }[style];
+    const locks = LOCKS[style];
     const sd = (x, y, z) => {
       const ax = abs(x);
-      let d = ell(x, y, z, 0, 0.137, 0.012, 0.0775, 0.086, 0.094);
-      const top = sstep(0.14, 0.215, y);
-      const line = z < -0.02 ? st.front + 0.006 * sin(x * 70 + 1.3) + 0.004 * sin(x * 190) - 0.7 * max(0, ax - 0.04) - (z > -0.055 ? 0.9 * (z + 0.055) : 0) : z < 0.03 ? 0.108 + 0.02 * cl((0.03 - z) / 0.05) : 0.108 - 0.05 * sstep(0.03, 0.075, z);
-      const thick = (0.12 + 0.88 * sstep(-0.004, 0.026, y - line)) * st.t * (0.42 + 0.58 * top) + (style === 'fade' ? 0.004 * top : 0) + (style === 'swept' ? 0.012 * top * sstep(0.02, -0.07, z) : 0);
-      let n;
-      if (style === 'curly') n = sin(x * 190 + 3 * sin(y * 90)) * sin(y * 170 + 2 * sin(z * 80)) * sin(z * 180);
-      else if (style === 'swept') n = sin((x * 1.0 + z * 0.35) * 330 + 5 * sin(z * 40));
-      else n = sin(x * 300 + 9 * sin(z * 45 + x * 20)) * (0.6 + 0.4 * sin(z * 120 + y * 60));
-      d -= thick + st.r * n * (0.4 + 0.6 * top);
+      let d = ell(x, y, z, 0, 0.137, 0.012, 0.0785, 0.085, 0.092);
+      const top = sstep(0.14, 0.2, y);
+      const line = z < -0.02 ? 0.181 + 0.0015 * sin(x * 85 + 1.3) - 0.62 * max(0, ax - 0.036) - (z > -0.055 ? 0.9 * (z + 0.055) : 0) : z < 0.03 ? 0.108 + 0.02 * cl((0.03 - z) / 0.05) : 0.108 - 0.05 * sstep(0.03, 0.075, z);
+      const thick = (0.1 + 0.9 * sstep(-0.004, 0.016, y - line)) * (0.0042 + (style === 'fade' ? 0.004 : 0.006) * top);
+      d -= thick;
       // hairline: high in front, dropping past the temples to the ears and down to the neck
-      d = smax(d, (line - y) * 0.75, 0.006);
-      if (ax > 0.06) d = smax(d, -ell(ax, y, z, 0.082, 0.102, 0.012, 0.013, 0.033, 0.022), 0.004); // clear of the ears
+      d = smax(d, (line - y) * 0.75, 0.004);
+      if (ax > 0.06) d = smax(d, -ell(ax, y, z, 0.083, 0.103, 0.011, 0.013, 0.0275, 0.0195), 0.004); // clear of the ears
+      if (d < 0.06) for (const l of locks) { const dx = x - l[0], dy = y - l[1], dz = z - l[2]; if (dx * dx + dy * dy + dz * dz < 0.0058) d = smin(d, l[0] === l[4] ? sph(x, y, z, l[0], l[1], l[2], l[3]) : cone(x, y, z, ...l), style === 'curly' ? 0.0065 : 0.0165); }
       return d;
     };
-    const g = toGeometry(polygonize(sd, [-0.11, 0.03, -0.13], [0.11, 0.262, 0.14], 0.0036 * q), { ao: sd, aoR: 0.012 });
+    const g = toGeometry(polygonize(sd, [-0.125, 0.03, -0.135], [0.125, 0.285, 0.14], 0.0034 * q), { ao: sd, aoR: 0.018, aoMin: 0.45 });
     const pos = g.attributes.position; for (let i = 0; i < pos.array.length; i++) pos.array[i] *= HEAD_SCALE;
     return g;
   });
@@ -488,14 +499,15 @@ function eyeTexture(iris) {
   if (EYE_TEX.has(iris)) return EYE_TEX.get(iris);
   const c = document.createElement('canvas'); c.width = 512; c.height = 256;
   const x = c.getContext('2d');
-  x.fillStyle = '#e6e1d9'; x.fillRect(0, 0, 512, 256);
+  const sh = x.createLinearGradient(0, 40, 0, 150); sh.addColorStop(0, '#b9aaa4'); sh.addColorStop(1, '#f7f4ef'); // the upper lid shades the white a little
+  x.fillStyle = sh; x.fillRect(0, 0, 512, 256);
   // the sphere's u=0.75 faces -z after we turn it; draw the iris in the middle and rotate the mesh instead
-  const cx = 256, cy = 128, R = 43;
-  const g = x.createRadialGradient(cx, cy, 8, cx, cy, R);
-  const k = new THREE.Color(iris);
-  g.addColorStop(0, `#${k.clone().multiplyScalar(0.7).getHexString()}`); g.addColorStop(0.7, `#${k.getHexString()}`); g.addColorStop(1, `#${k.clone().multiplyScalar(0.3).getHexString()}`);
-  x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, R, R, 0, 0, 2 * PI); x.fill();
-  x.fillStyle = '#050505'; x.beginPath(); x.ellipse(cx, cy, 20, 20, 0, 0, 2 * PI); x.fill();
+  const cx = 256, cy = 128, R = 58, k = new THREE.Color(iris), hex = (f) => `#${k.clone().multiplyScalar(f).getHexString()}`; // big irises look friendly, small ones stare
+  const g = x.createLinearGradient(0, cy - R, 0, cy + R); g.addColorStop(0, hex(0.45)); g.addColorStop(0.55, hex(1)); g.addColorStop(1, hex(1.9));
+  x.fillStyle = hex(0.22); x.beginPath(); x.arc(cx, cy, R, 0, 2 * PI); x.fill();
+  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R - 6, 0, 2 * PI); x.fill();
+  x.fillStyle = '#060404'; x.beginPath(); x.arc(cx, cy, 29, 0, 2 * PI); x.fill();
+  x.fillStyle = '#ffffff'; x.beginPath(); x.arc(cx - 19, cy - 20, 11, 0, 2 * PI); x.fill(); x.globalAlpha = 0.6; x.beginPath(); x.arc(cx + 18, cy + 20, 5.5, 0, 2 * PI); x.fill(); x.globalAlpha = 1; // catch-lights
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   EYE_TEX.set(iris, t);
   return t;
