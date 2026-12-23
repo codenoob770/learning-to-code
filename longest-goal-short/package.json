@@ -1,0 +1,6 @@
+{
+  "name": "longest-goal-short",
+  "private": true,
+  "type": "module",
+  "description": "The longest goal ever measured (96.01 m, 2021), scored by a goalkeeper in an empty stadium. A 3D explainer short. Reuses ../soccer-short/scene and its three.js install."
+}

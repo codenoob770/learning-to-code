@@ -1,0 +1,12 @@
+[
+ {"id": "hook",  "text": "This goalie scored a goal from here.", "pause": 0.14},
+ {"id": "rec",   "text": "That's ninety-six meters. The official world record!", "pause": 0.28},
+ {"id": "lib",   "text": "That's longer than the Statue of Liberty is tall.", "pause": 0.25},
+ {"id": "oops",  "text": "And he didn't even mean to do it!", "pause": 0.3},
+ {"id": "kick",  "text": "It was just a normal goal kick, on a really windy night.", "pause": 0.2},
+ {"id": "wind",  "text": "But the wind carried the ball, it took one big bounce,", "pause": 0.1},
+ {"id": "over",  "text": "and it flew right over the other goalie.", "pause": 0.3},
+ {"id": "sorry", "text": "His team went crazy. But he said sorry to the other goalie.", "pause": 0.28},
+ {"id": "empty", "text": "And the craziest part? The stadium was totally empty.", "pause": 0.25},
+ {"id": "loop",  "text": "Not a single fan was there when", "pause": 0.02}
+]

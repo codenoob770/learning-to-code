@@ -7,6 +7,7 @@ A 29-second vertical video (1080×1920, 30 fps) for a soccer account, the fourth
 
 **The finished video:** [`the_own_goal_that_won_the_game.mp4`](the_own_goal_that_won_the_game.mp4)
 **Cover image:** [`cover.jpg`](cover.jpg)
+**Next in the series:** [`../longest-goal-short`](../longest-goal-short) (the world record goal: 96 meters, by accident)
 
 The 149–0 video got about 3–4 times the views of the first two. This one uses the same recipe:
 
