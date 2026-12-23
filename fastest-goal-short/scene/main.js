@@ -526,7 +526,7 @@ const boltShot = {
     if (t < BO.sky) {
       const s = boMap(t), m = boltScene(s, -0.45); placeBall(s < 0 ? -1 : TK + s, { p: s < 0 ? V(0.42, BALL_R, MID - 0.3) : boBall(s).add(V(-2.48, 0, 0)) }); patch.spot.visible = s < 0.6;
       setFace(bolt, { smile: lerp(0.5, 1, smooth(0.3, 0.9, s)), open: 0.35 * smooth(0.5, 1, s), brow: lerp(-0.5, 0.4, smooth(0.4, 0.9, s)), eyeY: s < 0.2 ? -0.5 : 0 });
-      const z = MID - m, k = smooth(0.1, 1.3, s); cam(V(lerp(0.35, 0.3, k), lerp(0.5, 0.95, k), z - lerp(3.0, 3.5, k)), V(lerp(-0.24, -0.4, k), lerp(0.62, 1.22, k), z), lerp(52, 46, k)); lit(t, -0.3, z, 4.5, 0.25);
+      const z = MID - m, k = smooth(0, 0.42, s); cam(V(lerp(0.35, 0.3, k), lerp(0.5, 0.95, k), z - lerp(3.0, 4.15, k) + 0.35 * smooth(0.5, 1.5, s)), V(lerp(-0.24, -0.4, k), lerp(0.62, 1.3, k), z), lerp(52, 46, k)); // rises with him, so his face stays below the clock lit(t, -0.3, z, 4.5, 0.25);
     } else {
       const s = t < BO.stop ? boMap2(t) : TG, m = boltScene(s, BX); bolt.holder.scale.setScalar(3); // drawn 3x, so you can see him from up there
       setFace(bolt, { smile: 1 }); const b = boBall(s), p = V(b.x, b.y, b.z); placeBall(s >= TG ? TG + 0.2 + (t - BO.stop) : TK + s * (TG - TK) / TG, { scale: 5, p: s >= TG ? FL.at(FL.tHit + (t - BO.stop)).p : p });
@@ -535,7 +535,7 @@ const boltShot = {
   },
   over(t) {
     const q = pop(t, wordT('bolt', 'usainbolt') - 0.08, 0.2) * (1 - smooth(BO.sky - 0.1, BO.sky, t));
-    if (t < BO.sky) { if (q > 0.01) { pill(fx, 'USAIN BOLT', W / 2, 455, { size: 80, scale: q, color: '#ffd60a' }); label(fx, 'FASTEST MAN EVER', W / 2, 565, { size: 46, scale: q }); } clock(Math.max(0, boMap(t)), W / 2, 235, 140); return; }
+    if (t < BO.sky) { if (q > 0.01) pill(fx, 'FASTEST MAN EVER', W / 2, 1450, { size: 74, scale: q, color: '#ffd60a' }); clock(Math.max(0, boMap(t)), W / 2, 235, 140); return; }
     const s = t < BO.stop ? boMap2(t) : TG, m = Math.min(29, boltAt(s)), z1 = MID - m, bz = s >= TG ? 0 : boBall(s).z, xb = 3.3, xr = -5.6;
     // distance marks in Bolt's lane
     for (const d of [10, 20, 30]) { const hot = d === 30, A = project(V(BX - 1.4, 0.02, MID - d)), B = project(V(BX + 1.4, 0.02, MID - d)), hit = hot && t >= BO.stop; fx.save(); fx.lineCap = 'round'; for (const [c, w] of [['rgba(0,0,0,0.6)', 14], [hit ? '#ff4d3d' : '#ffffff', 7]]) { fx.strokeStyle = c; fx.lineWidth = w; fx.beginPath(); fx.moveTo(A.x, A.y); fx.lineTo(B.x, B.y); fx.stroke(); } fx.restore(); if (hot) label(fx, '30 m', B.x + 78, B.y - 2, { size: hit ? 58 : 44, color: hit ? '#ff4d3d' : '#fff' }); }
