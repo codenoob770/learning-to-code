@@ -1,1 +1,0 @@
-cd /home/user/learning-to-code/fastest-goal-short && cat build/part_head.js build/part_setup.js build/part_shots1.js build/part_shots2.js build/part_main.js > scene/main.js && node --check --input-type=module < scene/main.js && echo joined
