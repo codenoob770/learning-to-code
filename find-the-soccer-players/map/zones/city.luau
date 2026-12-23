@@ -57,10 +57,10 @@ return function(Kit)
 	for _, x in { -72, -44 } do B.box(x, 0, 36, 2, 30, 2, C(90, 92, 100), M.Metal) end
 	B.box(-58, 30, 34, 40, 1, 8, C(90, 92, 100), M.DiamondPlate) B.sign(-58, 31, 31.5, 40, 18, "THE WORLD IS YOURS", 0, C(250, 120, 40), nil, { both = true })
 	B.ladder(-37, 0, 36, 32) B.spot("pogba", -72, 31, 35.5, 0)
-	-- crane
+	-- crane (the ladder stands in front of the top floor, so nothing is above your head)
 	local yel = C(250, 195, 40)
-	B.box(150, 0, 60, 14, 3, 14, C(150, 150, 156), M.Concrete) B.box(150, 3, 60, 5, 115, 5, yel, M.Metal) B.ladder(150, 3, 64, 118)
-	B.box(150, 118, 60, 12, 1.2, 14, yel, M.DiamondPlate) B.box(150, 119.2, 55, 5, 14, 4, yel, M.Metal)
+	B.box(150, 0, 61.5, 14, 3, 17, C(150, 150, 156), M.Concrete) B.box(150, 3, 60, 5, 115, 5, yel, M.Metal) B.ladder(150, 3, 66, 118)
+	B.box(150, 118, 58, 12, 1.2, 10, yel, M.DiamondPlate) B.box(150, 118, 64, 2, 1.2, 2, yel, M.DiamondPlate) B.box(150, 119.2, 55, 5, 14, 4, yel, M.Metal)
 	B.beam(V(144, 119.2, 60), V(44, 119.2, 60), 2.6, 1.4, yel, M.Metal) B.beam(V(156, 119.2, 60), V(190, 119.2, 60), 6, 2, yel, M.Metal)
 	B.box(182, 110, 60, 10, 8, 8, C(120, 120, 126), M.Concrete)
 	B.box(43, 118, 60, 6, 1.2, 6, yel, M.DiamondPlate) B.box(43, 90, 60, 0.4, 28, 0.4, C(50, 50, 56), M.Metal)

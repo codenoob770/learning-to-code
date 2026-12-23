@@ -39,8 +39,8 @@ return function(Kit)
 	for i = 0, 4 do B.box(126 + i * 4.4, 0.2, -47.6, 2.6, 8, 0.6, ({ C(255, 110, 90), C(255, 220, 80), C(90, 200, 120), C(120, 130, 255), C(255, 130, 200) })[i + 1], M.SmoothPlastic, { rz = 6, rot = 0 }) end
 	B.sign(122.6, 11, -60, 20, 4, "SURF SHACK", -90, C(255, 120, 90))
 	B.spot("wilson", 152, 10.2, -54, -90)
-	-- coconut palm
-	B.palm(-150, -20, 44) B.ladder(-148, 0, -20, 44, C(150, 110, 70))
+	-- coconut palm (the ladder hangs from the edge of the leaves, so nothing is above your head)
+	B.palm(-150, -20, 44) B.ladder(-144.4, 0, -20, 46, C(150, 110, 70))
 	B.cyl(-150, 43.4, -20, 9, 1, C(90, 180, 80), M.Grass) for i = 0, 3 do B.ball(-150 + math.cos(i * 1.6) * 4, 42, -20 + math.sin(i * 1.6) * 4, 2.2, C(110, 70, 40), M.Wood, { ghost = true }) end
 	B.spot("suarez", -152.4, 44.4, -20, 90)
 	for _, p in { { -170, -90, 22 }, { -60, -160, 24 }, { 80, -165, 20 }, { 180, -110, 24 }, { 170, -20, 20 }, { -180, 20, 22 }, { 40, -10, 18 } } do B.palm(p[1], p[2], p[3]) end
