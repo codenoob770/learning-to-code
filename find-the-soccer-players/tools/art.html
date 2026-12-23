@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf8"><style>
+@font-face{font-family:F;src:url(/find-the-soccer-players/build/fredoka.woff2)}
+body{margin:0;font-family:F,"Noto Color Emoji"}.a{position:relative;overflow:hidden}.a>*{position:absolute}
+#icon{width:512px;height:512px}#thumb{width:1920px;height:1080px}
+.o{paint-order:stroke fill;-webkit-text-stroke-linejoin:round;white-space:nowrap;line-height:1}
+</style><div class="a" id="icon"></div><div class="a" id="thumb"></div>
+<script type="importmap">{"imports":{"three":"/soccer-short/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+await document.fonts.load('90px F');
+const data = await (await fetch('../build/art.json')).json();
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.toneMapping = THREE.NoToneMapping;
+const box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(.5, .5, 1, 48).rotateZ(Math.PI / 2), ball = new THREE.SphereGeometry(.5, 32, 20);
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+function shirtMark() { const c = mk(256, 256), x = c.getContext('2d'); x.font = '230px F'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 26; x.lineJoin = 'round'; x.strokeStyle = '#1b1440'; x.strokeText('?', 128, 138); x.fillStyle = '#fff'; x.fillText('?', 128, 138); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const mark = shirtMark();
+// one player as a picture with a clear background. dark = secret shadow
+function shot(id, w, h, eye, at, fov, yaw, dark) {
+  const sc = new THREE.Scene(), g = new THREE.Group();
+  for (const p of data[id]) { const m = new THREE.Mesh(p.sh === 'Cylinder' ? cyl : p.sh === 'Block' ? box : ball, new THREE.MeshLambertMaterial({ color: '#' + p.col })); const [x, y, z, a, b, c, d, e, f, k, l, i] = p.cf; m.matrixAutoUpdate = false; m.matrix.set(a * p.s[0], b * p.s[1], c * p.s[2], x, d * p.s[0], e * p.s[1], f * p.s[2], y, k * p.s[0], l * p.s[1], i * p.s[2], z, 0, 0, 0, 1); m.castShadow = m.receiveShadow = true; g.add(m); }
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), new THREE.MeshBasicMaterial({ map: mark, transparent: true })); q.position.set(0, 3.02, .56); g.add(q);
+  g.rotation.y = yaw; sc.add(g, new THREE.HemisphereLight(0xffffff, 0xb9b4d8, 2.3)); const s = new THREE.DirectionalLight(0xfff4de, 1.9); s.position.set(5, 9, 8); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.normalBias = .04; Object.assign(s.shadow.camera, { left: -5, right: 5, top: 8, bottom: -2 }); sc.add(s); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  const cam = new THREE.PerspectiveCamera(fov, w / h, .1, 100); cam.position.set(...eye); cam.lookAt(...at); R.setSize(w, h, false); R.render(sc, cam);
+  const c = mk(w, h), x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0); if (dark) { x.globalCompositeOperation = 'source-in'; x.fillStyle = dark; x.fillRect(0, 0, w, h); } return c;
+}
+function outline(c, r, color) { const s = mk(c.width, c.height), x = s.getContext('2d'); for (let i = 0; i < 40; i++) x.drawImage(c, Math.cos(i * .157) * r, Math.sin(i * .157) * r); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, s.width, s.height); x.globalCompositeOperation = 'source-over'; x.drawImage(c, 0, 0); return s; }
+function put(host, el, x, y, w, h, extra) { el.style.cssText += `;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra || ''}`; host.append(el); return el; }
+function rays(w, h, cx, cy, a, b, n) { const c = mk(w, h), x = c.getContext('2d'); const g = x.createRadialGradient(cx, cy, 0, cx, cy, w * .75); g.addColorStop(0, a[0]); g.addColorStop(1, a[1]); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = b; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, w * 2, t, t + Math.PI / n); x.fill(); } return c; }
+// a magnifying glass: inside it you see the real colors
+function glass(host, dark, bright, bx, by, bw, bh, cx, cy, r, ang, ring, lens) {
+  put(host, dark, bx, by, bw, bh);
+  put(host, document.createElement('div'), cx - r, cy - r, r * 2, r * 2, `border-radius:50%;background:${lens}`);
+  put(host, bright, bx, by, bw, bh, `clip-path:circle(${r}px at ${cx - bx}px ${cy - by}px)`);
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), W = host.clientWidth, H = host.clientHeight; s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const hx = Math.cos(ang), hy = Math.sin(ang), L = r * .95, t = ring;
+  s.innerHTML = `<g stroke-linecap="round" fill="none"><line x1="${cx + hx * (r + t * .6)}" y1="${cy + hy * (r + t * .6)}" x2="${cx + hx * (r + L)}" y2="${cy + hy * (r + L)}" stroke="#1b1440" stroke-width="${t * 2.5}"/><line x1="${cx + hx * (r + t * .6)}" y1="${cy + hy * (r + t * .6)}" x2="${cx + hx * (r + L)}" y2="${cy + hy * (r + L)}" stroke="#ff4f6d" stroke-width="${t * 1.6}"/><circle cx="${cx}" cy="${cy}" r="${r}" stroke="#1b1440" stroke-width="${t * 1.75}"/><circle cx="${cx}" cy="${cy}" r="${r}" stroke="#ffd63c" stroke-width="${t}"/><path d="M ${cx - r * .78} ${cy - r * .22} A ${r * .81} ${r * .81} 0 0 1 ${cx - r * .3} ${cy - r * .75}" stroke="#fff" stroke-width="${t * .55}" opacity=".9"/></g>`;
+  put(host, s, 0, 0, W, H);
+}
+function text(host, str, x, y, size, color, stroke, sc, extra) { const d = document.createElement('div'); d.className = 'o'; d.textContent = str; d.style.cssText = `left:${x}px;top:${y}px;font-size:${size}px;color:${color};-webkit-text-stroke:${stroke}px ${sc};${extra || ''}`; host.append(d); return d; }
+
+function soccerBall(n) { // white ball with 12 black spots
+  const sc = new THREE.Scene(), g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), new THREE.MeshLambertMaterial({ color: '#ffffff' })); g.add(b);
+  const v = new THREE.IcosahedronGeometry(1, 0).attributes.position, seen = new Set(), tip = [];
+  for (let i = 0; i < v.count; i++) { const q = new THREE.Vector3().fromBufferAttribute(v, i), k = q.toArray().map(a => a.toFixed(2)).join(); if (!seen.has(k)) { seen.add(k); tip.push(q.normalize()); } }
+  const ink = new THREE.MeshLambertMaterial({ color: '#1b1440' });
+  for (const q of tip) { const m = new THREE.Mesh(), N = 60, pos = [], idx = [], geo = new THREE.BufferGeometry(), F = Math.PI * .4; // a pentagon that hugs the ball
+    for (let r = 0; r <= 8; r++) for (let j = 0; j < N; j++) { const a = j / N * Math.PI * 2, t = r / 8 * .4 * Math.cos(F / 2) / Math.cos(a % F - F / 2); pos.push(Math.sin(t) * Math.cos(a) * 1.006, Math.cos(t) * 1.006, Math.sin(t) * Math.sin(a) * 1.006); }
+    for (let r = 0; r < 8; r++) for (let j = 0; j < N; j++) { const a = r * N + j, c = r * N + (j + 1) % N; idx.push(a, c, a + N, c, c + N, a + N); }
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); m.geometry = geo; m.material = new THREE.MeshLambertMaterial({ color: '#1b1440', side: THREE.DoubleSide }); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), q); g.add(m);
+    const near = tip.filter(o => o !== q && o.distanceTo(q) < 1.1); for (const o of near) { const pts = []; for (let k = 0; k <= 10; k++) pts.push(q.clone().lerp(o, .3 + k * .02).normalize().multiplyScalar(1.004)); if (q.x + q.y * 2 + q.z * 3 < o.x + o.y * 2 + o.z * 3) { const full = []; for (let k = 0; k <= 16; k++) full.push(q.clone().lerp(o, k / 16).normalize().multiplyScalar(1.002)); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(full), 20, .018, 6), ink)); } } }
+  g.rotation.set(.45, .3, .2); sc.add(g, new THREE.HemisphereLight(0xffffff, 0xaaa6cc, 2.5)); const l = new THREE.DirectionalLight(0xfff4de, 1.5); l.position.set(3, 6, 6); sc.add(l);
+  const cam = new THREE.PerspectiveCamera(20, 1, .1, 50); cam.position.z = 6.9; R.setSize(n, n, false); R.render(sc, cam); const c = mk(n, n); c.getContext('2d').drawImage(R.domElement, 0, 0); return outline(outline(c, n * .035, '#1b1440'), n * .02, '#fff');
+}
+{ // ---------------- the icon
+  const h = document.getElementById('icon'); put(h, rays(1024, 1024, 512, 470, ['#7df08a', '#16a34a'], 'rgba(255,255,255,.16)', 14), 0, 0, 512, 512);
+  const v = [1024, 1024, [1.1, 5.1, 9.6], [.28, 4.35, 0], 32, .06];
+  const dark = outline(shot('hero', ...v, '#20184a'), 12, '#fff'), bright = shot('hero', ...v);
+  glass(h, dark, bright, 0, 6, 512, 512, 226, 208, 146, .86, 26, 'radial-gradient(#fff6c8,#ffd977)');
+  text(h, '?', 196, 378, 128, '#ffd63c', 0, '#1b1440');
+  put(h, soccerBall(640), 2, 320, 190, 190);
+}
+{ // ---------------- the thumbnail
+  const h = document.getElementById('thumb'); const bg = new Image(); bg.src = '../build/art_bg.jpg'; await bg.decode(); put(h, bg, -30, -20, 1980, 1120, 'filter:blur(3px) saturate(1.15) brightness(1.04)');
+  put(h, document.createElement('div'), 0, 0, 1920, 1080, 'background:linear-gradient(#2a1f7acc,#2a1f7a33 38%,#0000 60%)');
+  const full = (id, yaw, dark) => outline(shot(id, 1100, 1300, [0, 4.4, 15.4], [.15, 3.2, 0], 30, yaw, dark), 11, '#fff');
+  const row = [['pony', 40, 470, .32], ['keeper', 1450, 470, -.42], ['curls', 330, 415, .2], ['king', 1140, 415, -.28]];
+  for (const [id, x, y, yaw] of row) { const secret = id !== 'curls' && id !== 'king' ? '#20184a' : null; put(h, full(id, yaw, secret), x, y, 520, 614); }
+  for (const x of [232, 1650]) text(h, '?', x, 690, 150, '#ffd63c', 24, '#1b1440');
+  const v = [1300, 1500, [0, 4.6, 14], [.2, 3.6, 0], 32, 0];
+  glass(h, outline(shot('hero', ...v, '#20184a'), 13, '#fff'), shot('hero', ...v), 640, 372, 640, 738, 934, 660, 178, .8, 30, 'radial-gradient(#fff6c8,#ffd977)');
+  put(h, soccerBall(640), 610, 866, 210, 210);
+  text(h, 'FIND THE', 0, 34, 118, '#fff', 30, '#1b1440', 'width:1920px;text-align:center');
+  text(h, 'SOCCER PLAYERS!', 0, 140, 196, '#ffd63c', 42, '#1b1440', 'width:1920px;text-align:center');
+  const pill = (t, x, y, c, r) => { const d = text(h, t, x, y, 62, '#fff', 14, '#1b1440', `background:${c};border:9px solid #1b1440;border-radius:60px;padding:18px 40px;transform:rotate(${r}deg)`); return d; };
+  pill('100 TO FIND', 44, 372, '#ff4f6d', -5); pill('CO-OP!', 1580, 372, '#22c55e', 5);
+}
+window.ready = true;
+</script>

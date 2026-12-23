@@ -11,6 +11,7 @@ You need a **Windows PC or a Mac** to set it up once. After that you can play on
 2. Double-click **FindTheSoccerPlayers.rbxl**. The whole game is already inside.
 3. Press **Play** (F5) to try it.
 4. To play with your partner: **File > Publish to Roblox**, give it a name, and keep it private.
+   If it says "available to players ages 16+", it is public. Open **Manage audience** and switch it to **Playtest**.
 5. Then **File > Invite early testers** and pick your partner's Roblox account (you need to be friends on Roblox). They can now join. Roblox has age rules for this, so ask a grown-up to help.
 6. In the game, press **CO-OP** and **INVITE**. Next time you both play, you are a team again by yourself.
 
@@ -41,5 +42,6 @@ Needs [Lune](https://lune-org.github.io/docs) and Node.
 
 - `lune run map/build.luau` builds the .rbxl
 - `lune run tools/test/play.luau` plays the real scripts with three pretend players (299 checks)
+- `lune run tools/art_players.luau`, then `node tools/art.mjs` draws `art/icon.png` and `art/thumbnail.png` (made-up players only)
 - `tools/quick.sh` checks every place fast, `tools/check.sh` lets a robot walk and jump from the start to every player
 - `node tools/preview.mjs` and `node tools/ui.mjs` draw the map, the characters and the screens
