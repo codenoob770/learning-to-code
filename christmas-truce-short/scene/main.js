@@ -425,7 +425,7 @@ const war = {
   scene(t) {
     reset(); F.wire.visible = true;
     if (t < WR.cold) {
-      tiny(standing(t)); const k = smooth(SH.war.t0, WR.cold, t); cam(vlerp(V(-1.2, 7.5, 30.5), V(0.4, 11, 32.5), k), vlerp(V(0, 1.2, 0), V(0, 0, -2), k), 50); lit(t, 'dusk', { x: 0, z: 2, r: 24, dir: [-0.55, 0.6, 0.35], fog: 0.6 }, 0);
+      tiny(standing(t)); const k = smooth(SH.war.t0, WR.cold, t); for (let i = 0; i < 4; i++) { const x = [-1.85, -0.6, 0.65, 1.9][i], u = (t * 0.8 + i * 0.37) % 1; puff(i, V(x, 0.6 + 0.3 * u, 16.9 - 0.5 * u), 0.2 + 0.5 * u, 0.4 * Math.sin(Math.PI * u)); } cam(vlerp(V(-1.1, 2.6, 22.6), V(0.35, 5.6, 25.4), k), vlerp(V(0, 0.9, 0), V(0, -1.6, 0), k), 50); lit(t, 'dusk', { x: 0, z: 2, r: 24, dir: [-0.55, 0.6, 0.35], fog: 0.6 }, 0);
     } else if (t < WR.sneeze) { // inside the British trench, brrr
       F.wire.visible = false; const who = [[C.tommy, 0.05, 18.36, 0.08], [C.alf, 0.75, 17.86, -0.1], [C.dev, 1.75, 18.35, 0]];
       who.forEach(([h, x, z, dy], i) => { const q = shiver(t, i); h.holder.visible = true; h.holder.position.set(x + q.x, FLOOR_Y + 0.06, z + q.z); h.root.rotation.y = Math.PI / 2 + dy; applyPose(h, { ...HUGSELF, headY: 0.05 * Math.sin(t * 60 + i) + (i === 1 ? 0.12 : -0.05), hipX: i === 1 ? [0.12 + 0.35 * Math.max(0, Math.sin(t * 14)), 0.1 + 0.35 * Math.max(0, -Math.sin(t * 14))] : [0.12, 0.1], knee: i === 1 ? [-0.25 - 0.6 * Math.max(0, Math.sin(t * 14)), -0.22 - 0.6 * Math.max(0, -Math.sin(t * 14))] : [-0.25, -0.22] }); setFace(h, { open: Math.sin(t * 68 + i) > 0 ? 0.3 : 0.1, smile: -0.5, sad: 0.8, brow: 0.6, wide: i ? 0 : 0.2 }); h.M.face.color.set(0xdfe6ff); breath(i * 4, h, t, 0.35 * i, 0.75, 1.3); });
@@ -444,7 +444,7 @@ const war = {
   over(t) {
     glitter(t, 0.6);
     if (t < WR.cold) { stamp('1914', W / 2, 420, t, SH.war.t0 + 0.12, { size: 170, color: '#1d2433', rot: -0.06, alpha: 1 - smooth(WR.two - 0.2, WR.two, t) });
-      for (const [txt, z, col, dt, up] of [['GERMANS', -17.4, '#cfe0ea', 0.1, 215], ['BRITISH', 17.4, '#ffd98a', 0, 168]]) { const p = project(V(0, 0.75, z)), q = pop(t, WR.two + dt, 0.18); if (q > 0) { label(fx, txt, W / 2, p.y - up, { size: 104, color: col, scale: q }); arrow(fx, W / 2, p.y - up + 66, W / 2, p.y - 18, { color: col, width: 17, alpha: q > 0.6 ? 1 : 0 }); } }
+      for (const [txt, z, col, dt, up] of [['GERMANS', -17.4, '#cfe0ea', 0.1, 215], ['BRITISH', 17.4, '#ffd98a', 0, 156]]) { const p = project(V(0, 0.75, z)), q = pop(t, WR.two + dt, 0.18); if (q > 0) { label(fx, txt, W / 2, p.y - up, { size: 104, color: col, scale: q }); arrow(fx, W / 2, p.y - up + 66, W / 2, p.y - 18, { color: col, width: 17, alpha: q > 0.6 ? 1 : 0 }); } }
     } else if (t < WR.sneeze) label(fx, 'BRRRR!', W / 2 + 5 * Math.sin(t * 90), 430 + 4 * Math.sin(t * 77), { size: 150, color: '#a8dcff', scale: pop(t, WR.cold + 0.12, 0.18), rot: -0.05 });
     else if (t < WR.reply) { const p = project(mouth(C.alf)); bubble('ACHOO!', W / 2 - 20, 430, pop(t, WR.achoo, 0.14), { size: 132, tx: p.x - 40, ty: p.y - 190, rot: -0.05 }); }
     else { const p = project(mouth(C.karl)); bubble('GESUNDHEIT!', W / 2, 430, pop(t, WR.reply + 0.1, 0.16), { size: 112, tx: p.x + 40, ty: p.y - 200, rot: 0.03 }); }
@@ -471,7 +471,7 @@ const eve = {
     }
   },
   over(t) {
-    glitter(t, 0.7); if (t < EV.trees) { const q = pop(t, 10.8, 0.16), h = project(C.dev.head.getWorldPosition(V())); if (q > 0) label(fx, '?!', h.x + 15, h.y - 250, { size: 130, color: '#ffd98a', scale: q, rot: -0.1 }); }
+    glitter(t, 0.7); if (t < EV.trees) { const q = pop(t, 10.8, 0.16), h = project(C.dev.head.getWorldPosition(V())); if (q > 0) label(fx, '?!', Math.max(150, h.x + 15), Math.min(1010, h.y - 250), { size: 150, color: '#ffd98a', scale: q, rot: -0.1 }); }
     if (t > EV.sing) { notes(t, EV.tune - 0.1, W / 2, 690); pill(fx, 'Stille Nacht...', W / 2, 330, { size: 72, scale: pop(t, EV.tune + 0.02, 0.2), color: '#ffe2a6', border: '#ffe2a6' }); }
   },
 };
