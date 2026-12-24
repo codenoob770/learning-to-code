@@ -156,6 +156,51 @@ function sdBoot(x, y, z, s) {
   return smin(d, sole, 0.004);
 }
 
+// ---------------------------------------------------------------- an old army uniform (1914): wool tunic, trousers, belt, collar, scarf
+function sdTunic(x, y, z) {
+  const s = x < 0 ? -1 : 1, q = y - HIP_Y;
+  let b = sdTorso(x, y, z) - 0.017;
+  b = smin(b, ell(x, q, z, 0, 0.27, 0.002, 0.176, 0.3, 0.133), 0.06);
+  const f = cl((0.07 - q) / 0.34), rx = 0.152 + 0.05 * f, rz = 0.119 + 0.046 * f;              // the skirt flares out below the belt
+  const k = smax((hypot(x / rx, (z - 0.002) / rz) - 1) * rz, abs(q + 0.08) - 0.19, 0.012);
+  b = smin(b, k, 0.03);
+  b = smax(b, q - 0.553 - 0.42 * z, 0.008);
+  const u = armX(x, y, s), v = armY(x, y, s);
+  let a = cone(u, v, z, 0, -0.02, 0, 0.065, 0, -0.28, 0, 0.056);
+  a = smin(a, cone(u, v, z, 0, -0.28, 0, 0.057, 0, -0.5, 0, 0.045), 0.02);
+  a = smax(a, -(v + 0.505), 0.008);
+  a = smin(a, smax(hypot(u, z) - 0.0505, abs(v + 0.468) - 0.034, 0.006), 0.004);                // turned-back cuff
+  return smin(b, a, 0.045) + folds(x, y, z) * 1.15;
+}
+function sdTrousers(x, y, z) {
+  const s = x < 0 ? -1 : 1, u = legX(x, y, s), v = legY(x, y, s);
+  let d = cone(u, v, z, 0.002 * s, -0.04, 0.002, 0.1, 0.002 * s, -0.44, -0.002, 0.071);
+  d = smin(d, cone(u, v, z, 0, -0.44, -0.002, 0.07, 0, -0.55, 0.01, 0.066), 0.03);
+  return smax(d, -(v + 0.565), 0.01) + folds(x, y, z) * 1.4;
+}
+const sdPuttee = (x, y, z, s) => { // cloth strips wound round the shins
+  const v = legY(x, y, s), w = (v * 26 + 0.35 * Math.atan2(z, legX(x, y, s))) % 1;
+  return smax(sdSock(x, y, z, s), v + 0.54, 0.01) - 0.004 - 0.0028 * abs(w);
+};
+const collarQ = (z) => 0.553 + 0.3 * z;
+function sdCollar(x, y, z) {
+  const q = y - HIP_Y - collarQ(z), r = hypot(x / 0.071, (z - 0.012) / 0.073) * 0.072;
+  return smax(abs(r - 0.0725 - 0.12 * max(0, -q)) - 0.0065, abs(q) - 0.024, 0.006);
+}
+const sdBelt = (x, y, z) => smax(sdTunic(x, y, z) - 0.0085, abs(y - HIP_Y - 0.075) - 0.0225, 0.006);
+const FRONT = new Map(); // where the tunic's chest is, for buttons
+const frontZ = (x, y) => { const k = `${x},${y}`; if (!FRONT.has(k)) { let z = -0.22; while (sdTunic(x, y, z) > 0.0005 && z < 0) z += 0.0004; FRONT.set(k, z); } return FRONT.get(k); };
+const BUTTONS = [0.485, 0.4, 0.315, 0.23, 0.145].map((q) => [0, q]).concat([[-0.082, 0.372], [0.082, 0.372]]);
+const sdButtons = (x, y, z) => { let d = 1; for (const [bx, q] of BUTTONS) d = min(d, ell(x, y, z, bx, HIP_Y + q, frontZ(bx, HIP_Y + q) - 0.001, 0.0115, 0.0115, 0.0062)); return d; };
+function sdScarf(x, y, z) {
+  const q = y - HIP_Y, a = Math.atan2(z, x), R = hypot(x / 0.088, (z - 0.008) / 0.092) * 0.09;
+  let d = hypot(R - 0.088, (q - 0.555 - 0.24 * z) * 0.85) - 0.0335 - 0.004 * sin(a * 3 + q * 40);
+  d = smin(d, hypot(R - 0.099, (q - 0.52 - 0.3 * z) * 0.85) - 0.026, 0.012);
+  const f = cl((0.53 - q) / 0.26), tz = -0.142 + 0.02 * f;                                       // one end hangs down his chest
+  d = smin(d, box(x + 0.055 + 0.012 * f, q, z, 0, 0.41, tz, 0.037, 0.13, 0.013, 0.012), 0.018);
+  return d + 0.0014 * sin(y * 420) * sin((abs(z) > 0.1 ? x : a * 0.09) * 520);                    // knitting
+}
+
 // ---------------------------------------------------------------- surface nets: distance function -> triangles
 export function polygonize(sd, lo, hi, h, o = {}) {
   const nx = Math.ceil((hi[0] - lo[0]) / h) + 1, ny = Math.ceil((hi[1] - lo[1]) / h) + 1, nz = Math.ceil((hi[2] - lo[2]) / h) + 1;
@@ -266,7 +311,7 @@ function toGeometry(M, o) {
     const c = o.color ? o.color(x, y, z, nx, ny, nz) : [1, 1, 1];
     white[q] = c[0] === 0.95 ? 1 : 0;
     col[q * 3] = c[0] * (o.warm ? k ** 0.55 : k); col[q * 3 + 1] = c[1] * k; col[q * 3 + 2] = c[2] * k; // warm: skin glows a little red in its shadows
-    if (o.bones) weights(o.bones(x, y, z), x, y, z).forEach(([i, v], j) => { si[q * 4 + j] = i; sw[q * 4 + j] = v; });
+    if (o.bones) weights(o.bones(x, y, z), x, y, z, o.eps?.(x, y, z)).forEach(([i, v], j) => { si[q * 4 + j] = i; sw[q * 4 + j] = v; });
   }
   const g = new THREE.BufferGeometry();
   if (!o.uv) {
@@ -351,6 +396,90 @@ function bodyGeo(part, q) { // q = quality: 1 for close-ups, 2 for people in the
   }
   throw new Error(part);
 }
+const TUNICBOX = { x: 0.66, y0: 0.64, y1: 1.54 };
+function uniformGeo(part, q) {
+  const h = (a) => a * q, up = (n) => (x) => (x < 0 ? [n + 'L'] : [n + 'R']);
+  return cached(`uni-${part}-${q}`, () => {
+    switch (part) {
+      case 'tunic': return toGeometry(polygonize(sdTunic, [-0.64, 0.64, -0.2], [0.64, 1.56, 0.2], h(0.0085)), {
+        aoR: 0.12, bones: (x) => ['torso', 'hips', 'hipL', 'hipR', ...(x < 0 ? ['shL', 'elL'] : ['shR', 'elR'])], eps: (x, y) => 0.014 + 0.05 * sstep(1.0, 0.85, y),
+        uv: (x, y, front) => { const u = cl((x + TUNICBOX.x) / (2 * TUNICBOX.x)); return [front ? (1 - u) / 2 : 0.5 + u / 2, cl((y - TUNICBOX.y0) / (TUNICBOX.y1 - TUNICBOX.y0))]; },
+      });
+      case 'trousers': return toGeometry(polygonize(sdTrousers, [-0.34, 0.34, -0.17], [0.34, 0.99, 0.17], h(0.0085)), { bones: (x) => (x < 0 ? ['hipL', 'kneeL'] : ['hipR', 'kneeR']), aoR: 0.1 });
+      case 'puttees': return toGeometry(polygonize((x, y, z) => sdPuttee(x, y, z, x < 0 ? -1 : 1), [-0.34, 0.06, -0.13], [0.34, 0.47, 0.13], h(0.006)), {
+        bones: (x) => (x < 0 ? ['kneeL', 'ankleL'] : ['kneeR', 'ankleR']), aoR: 0.05,
+        color: (x, y, z) => { const s = x < 0 ? -1 : 1, w = abs((legY(x, y, s) * 26 + 0.35 * Math.atan2(z, legX(x, y, s))) % 1), k = 0.62 + 0.38 * sstep(0, 0.3, w); return [k, k, k]; },
+      });
+      case 'jackboots': return toGeometry(polygonize((x, y, z) => { const s = x < 0 ? -1 : 1; return smax(sdSock(x, y, z, s), legY(x, y, s) + 0.55, 0.01) - 0.009; }, [-0.34, 0.06, -0.13], [0.34, 0.47, 0.13], h(0.0075)), { bones: (x) => (x < 0 ? ['kneeL', 'ankleL'] : ['kneeR', 'ankleR']), aoR: 0.05 });
+      case 'collar': return toGeometry(polygonize(sdCollar, [-0.1, 1.42, -0.09], [0.1, 1.56, 0.11], h(0.0045)), { bones: () => ['torso'], aoR: 0.03 });
+      case 'belt': return toGeometry(polygonize(sdBelt, [-0.24, 0.97, -0.19], [0.24, 1.06, 0.19], h(0.0055)), { bones: () => ['torso', 'hips'], aoR: 0.03, color: (x, y, z) => (z < 0 && abs(x) < 0.03 ? (abs(x) < 0.02 && abs(y - HIP_Y - 0.075) < 0.012 ? [0.55, 0.34, 0.1] : [0.85, 0.54, 0.15]) : [0.2, 0.085, 0.035]) });
+      case 'buttons': return toGeometry(polygonize(sdButtons, [-0.1, 1.06, -0.16], [0.1, 1.45, -0.05], h(0.0036)), { bones: () => ['torso'], ao: () => 1, color: () => [1, 1, 1] });
+      case 'scarf': return toGeometry(polygonize(sdScarf, [-0.15, 1.19, -0.19], [0.15, 1.57, 0.15], h(0.0048)), { bones: () => ['torso'], aoR: 0.05, ao: (x, y, z) => min(sdScarf(x, y, z), sdTunic(x, y, z)), color: (x, y, z) => { const a = Math.atan2(z, x), front = z < -0.1 && y < 1.43 && x < 0.0, k = (front ? sin((y - 1.2) * 84) : sin(a * 9)) > 0.25 ? 0 : 1; return k ? [1, 1, 1] : [0.36, 0.36, 0.36]; } });
+    }
+    throw new Error(part);
+  });
+}
+// wool cloth with pockets, painted on a flat front/back pattern. u: { cloth, seam, pockets: 'patch' | 'none', piping }
+function tunicTexture(renderer, u) {
+  const W = 1024, H = 698, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), hw = W / 2, r = rng(17);
+  const px = (m) => (m * hw) / (2 * TUNICBOX.x), Y = (m) => H * (1 - (m - TUNICBOX.y0) / (TUNICBOX.y1 - TUNICBOX.y0));
+  x.fillStyle = u.cloth; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 26000; i++) { x.fillStyle = r() < 0.5 ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,240,0.05)'; x.fillRect(r() * W, r() * H, 1 + r() * 2.2, 1 + r() * 2.2); }
+  const mud = x.createLinearGradient(0, Y(0.78), 0, Y(0.66)); mud.addColorStop(0, 'rgba(70,52,34,0)'); mud.addColorStop(1, 'rgba(70,52,34,0.45)'); x.fillStyle = mud; x.fillRect(0, Y(0.78), W, H);
+  const seam = (pts, w = 0.004, col = u.seam ?? 'rgba(0,0,0,0.38)') => { x.strokeStyle = col; x.lineWidth = px(w); x.lineJoin = 'round'; x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(px(a), Y(b)) : x.moveTo(px(a), Y(b)))); x.stroke(); };
+  x.save(); x.beginPath(); x.rect(0, 0, hw, H); x.clip(); x.translate(hw / 2, 0);
+  seam([[0.024, 1.5], [0.024, 0.6]], 0.0045); if (u.piping) seam([[0.03, 1.5], [0.03, 0.6]], 0.0055, u.piping);
+  for (const s of [-1, 1]) {
+    if (u.pockets !== 'none') { const p = 0.082 * s; seam([[p - 0.045, 1.33], [p - 0.045, 1.215], [p + 0.045, 1.215], [p + 0.045, 1.33]]); seam([[p, 1.3], [p, 1.215]], 0.006, 'rgba(0,0,0,0.2)'); seam([[p - 0.048, 1.335], [p - 0.048, 1.31], [p, 1.293], [p + 0.048, 1.31], [p + 0.048, 1.335], [p - 0.048, 1.335]]); }
+    const l = 0.115 * s; seam([[l - 0.055, 0.93], [l + 0.055, 0.93], [l + 0.055, 0.9], [l - 0.055, 0.9], [l - 0.055, 0.93]]);
+  }
+  x.restore(); x.save(); x.translate(hw * 1.5, 0); seam([[0, 0.99], [0, 0.6]], 0.006); seam([[-0.1, 1.48], [-0.075, 1.02]], 0.004); seam([[0.1, 1.48], [0.075, 1.02]], 0.004); x.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+}
+
+// ---------------------------------------------------------------- hats and moustaches (head space, same scale as the hair)
+// kinds: 'service' (British cap with a peak), 'field' (round German field cap), 'spike' (Pickelhaube)
+const OV = (x, z, rx, rz) => (hypot(x / rx, (z - 0.011) / rz) - 1) * min(rx, rz);
+function hatField(kind) {
+  const peak = (x, y, z, w, len, y0, dip) => { const e = hypot(x / w, (z + 0.066) / len) - 1, yp = y0 - dip * cl((-z - 0.085) / 0.05) - 2.2 * x * x; return smax(smax(e * 0.055, abs(y - yp) * 0.93 - 0.0026, 0.002), z + 0.068, 0.004); };
+  if (kind === 'service') {
+    const band = (x, y, z) => smax(OV(x, z, 0.0845, 0.0985), abs(y - 0.186) - 0.02, 0.004), crown = (x, y, z) => {
+      const k = cl((y - 0.198) / 0.022), d = OV(x, z, 0.083 + 0.028 * sstep(0, 1, k), 0.097 + 0.026 * sstep(0, 1, k)); return smax(d, abs(y - 0.2175 - 0.05 * z * -1) - 0.0195, 0.013) + 0.0012 * sin(x * 70) * sin(z * 60); };
+    const pk = (x, y, z) => peak(x, y, z, 0.074, 0.074, 0.1705, 0.011), strap = (x, y, z) => smax(OV(x, z, 0.0868, 0.1008), abs(y - 0.1745) - 0.0045, 0.002), badge = (x, y, z) => ell(x, y, z, 0, 0.196, -0.0905, 0.0095, 0.0125, 0.005);
+    return { sd: (x, y, z) => min(smin(band(x, y, z), crown(x, y, z), 0.006), pk(x, y, z), strap(x, y, z), badge(x, y, z)),
+      color: (x, y, z, c) => (badge(x, y, z) < 0.0012 ? [0.82, 0.5, 0.14] : strap(x, y, z) < 0.0011 && z < 0.03 ? [0.3, 0.13, 0.05] : pk(x, y, z) < 0.001 ? c.map((v) => v * 0.8) : band(x, y, z) < 0.002 && y < 0.2 ? c.map((v) => v * 0.86) : c) };
+  }
+  if (kind === 'field') {
+    const band = (x, y, z) => smax(OV(x, z, 0.0845, 0.0985), abs(y - 0.183) - 0.0175, 0.004), crown = (x, y, z) => { const k = sstep(0.196, 0.212, y); return smax(OV(x, z, 0.0835 + 0.013 * k, 0.0975 + 0.012 * k), abs(y - 0.215) - 0.0205, 0.017) + 0.0014 * sin(x * 60 + 1) * sin(z * 55); };
+    const dot = (y0, r, z0) => (x, y, z) => ell(x, y, z, 0, y0, z0, r, r, 0.0045), d1 = dot(0.184, 0.0085, -0.0875), d2 = dot(0.213, 0.0085, -0.0965);
+    const ringc = (d, x, y, y0, r) => { const q = hypot(x, y - y0) / r; return q < 0.38 ? [0.85, 0.1, 0.08] : q < 0.7 ? [1.1, 1.1, 1.05] : [0.03, 0.03, 0.035]; };
+    return { sd: (x, y, z) => min(smin(band(x, y, z), crown(x, y, z), 0.005), d1(x, y, z), d2(x, y, z)),
+      color: (x, y, z, c) => (d1(x, y, z) < 0.001 ? ringc(d1, x, y, 0.184, 0.0085) : d2(x, y, z) < 0.001 ? ringc(d2, x, y, 0.213, 0.0085) : y < 0.2005 ? [0.42, 0.035, 0.03] : c) };
+  }
+  if (kind === 'spike') {
+    const dome = (x, y, z) => smax(ell(x, y, z, 0, 0.158, 0.0115, 0.0915, 0.094, 0.1055), 0.163 - y - 0.12 * z, 0.003), pk = (x, y, z) => peak(x, y, z, 0.078, 0.077, 0.17, 0.013), back = (x, y, z) => { const e = hypot(x / 0.084, (z - 0.075) / 0.06) - 1; return smax(smax(e * 0.05, abs(y - 0.153 + 0.35 * max(0, z - 0.1) + 2 * x * x) * 0.9 - 0.0026, 0.002), 0.08 - z, 0.004); };
+    const base = (x, y, z) => ell(x, y, z, 0, 0.2525, 0.0115, 0.029, 0.0075, 0.029), sp = (x, y, z) => smin(cone(x, y, z, 0, 0.256, 0.0115, 0.0115, 0, 0.342, 0.0115, 0.0022), sph(x, y, z, 0, 0.268, 0.0115, 0.0145), 0.006);
+    const trim = (x, y, z) => { const e = hypot(x / 0.078, (z + 0.066) / 0.077) - 1; return smax(abs(e) * 0.07 - 0.0035, abs(y - (0.17 - 0.013 * cl((-z - 0.085) / 0.05) - 2.2 * x * x)) - 0.0042, 0.002) + (z > -0.07 ? 1 : 0); };
+    const star = (x, y, z) => { const a = Math.atan2(y - 0.203, x), r = hypot(x, y - 0.203); return smax((r - 0.0175 - 0.0065 * cos(a * 8)) * 0.8, abs(ell(x, y, z, 0, 0.158, 0.0115, 0.0915, 0.094, 0.1055)) - 0.0042, 0.002) + (z > 0 ? 1 : 0); };
+    return { sd: (x, y, z) => min(dome(x, y, z), pk(x, y, z), back(x, y, z), base(x, y, z), sp(x, y, z), trim(x, y, z), star(x, y, z)),
+      color: (x, y, z) => (min(base(x, y, z), sp(x, y, z), trim(x, y, z), star(x, y, z)) < 0.0012 ? [0.86, 0.5, 0.12] : [0.035, 0.03, 0.032]) };
+  }
+  throw new Error(kind);
+}
+export function makeHat(kind, color = 0x7a6d45, q = 1) {
+  const c = new THREE.Color(color), g = cached(`hat-${kind}-${c.getHexString()}-${q}`, () => {
+    const F = hatField(kind), g0 = toGeometry(polygonize(F.sd, [-0.125, 0.12, -0.16], [0.125, kind === 'spike' ? 0.352 : 0.25, 0.15], 0.003 * q), { ao: F.sd, aoR: 0.02, aoMin: 0.5, color: (x, y, z) => F.color(x, y, z, [c.r, c.g, c.b]) });
+    const pos = g0.attributes.position; for (let i = 0; i < pos.array.length; i++) pos.array[i] *= HEAD_SCALE; return g0;
+  });
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: kind === 'spike' ? 0.28 : 0.85 })); m.castShadow = true; m.receiveShadow = q < 2;
+  return m;
+}
+export const HAT_BASE = 0.166 * HEAD_SCALE; // the height of a hat's rim above the head joint, for putting hats on the ground
+export function makeMoustache(color, size = 1) {
+  const sd = (x, y, z) => { const ax = abs(x), k = size; let d = cone(ax, y, z, 0.005, 0.0695, -0.0985, 0.0058 * k, 0.0235 * k, 0.0655, -0.0915, 0.0062 * k); d = smin(d, cone(ax, y, z, 0.0235 * k, 0.0655, -0.0915, 0.0056 * k, 0.041 * k, 0.0685 + 0.006 * (k - 1), -0.079, 0.0016), 0.005); return d + 0.0006 * sin(ax * 700 + y * 500); };
+  const g = toGeometry(polygonize(sd, [-0.085, 0.045, -0.115], [0.085, 0.1, -0.055], 0.0019), { ao: sd, aoR: 0.008, aoMin: 0.55 }), pos = g.attributes.position; for (let i = 0; i < pos.array.length; i++) pos.array[i] *= HEAD_SCALE;
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, vertexColors: true, roughness: 0.75 })); m.castShadow = true; return m;
+}
 
 // ---------------------------------------------------------------- the head
 // expression: open (mouth 0..1), smile (-1..1), wide (eyes -0.6..1), brow (-1 angry .. 1 raised), sad (0..1), blink (0..1), pucker (0..1)
@@ -400,7 +529,8 @@ function headField(E, look) {
     parts.line = open <= 0.12 && ax < w * 1.04 && z < -0.05 ? abs(y - (up + dn) / 2 - (my + sy - (up + dn) / 2) * (ax / w) ** 2) : 1; // the line between closed lips
     if (open > 0.06) {
       const arch = abs(hypot(x / 0.0275, (z + 0.0545) / 0.0275) - 1) * 0.026 - 0.003;
-      parts.teeth = smax(smax(arch, abs(y - curve * 0.8 - (up - 0.0046)) - 0.0052, 0.002), z + 0.05, 0.002);
+      const tm = look.teeth ? 1 - min(1, (ax / (0.6 * w)) ** 2) : 0, tk = look.teeth ? 0.0018 * tm - 0.003 * (1 - tm) : 0; // look.teeth: a straight row of teeth, also when seen from below
+      parts.teeth = smax(smax(arch, abs(y - curve * 0.8 - (up - 0.0046 - tk)) - 0.0052 - tk, 0.002), z + 0.05, 0.002);
       parts.tongue = ell(x, y, z, 0, dn - 0.0005, -0.056, 0.0165, 0.0062, 0.02);
       d = min(d, parts.teeth, parts.tongue);
     } else { parts.teeth = parts.tongue = 1; }
@@ -416,10 +546,10 @@ function headField(E, look) {
     parts.brow = smin(cone(ax, y, z, 0.0155, by - tilt, zb(0.0155), 0.0032, 0.033, by + 0.0042, zb(0.033), 0.0036),
       cone(ax, y, z, 0.033, by + 0.0042, zb(0.033), 0.0036, 0.0535, by - 0.004 + tilt * 0.4, zb(0.058), 0.0018), 0.004);
     d = smin(d, parts.brow, 0.0025);
-    parts.lip = min(lu, ld); parts.cav = cav;
+    parts.lip = min(lu, ld); parts.low = ld; parts.cav = cav;
     return d;
   };
-  return { sd, parts, my };
+  return { sd, parts, my, w };
 }
 function headGeo(look, E, q) {
   const F = headField(E, look), S = HEAD_SCALE;
@@ -434,7 +564,7 @@ function headGeo(look, E, q) {
     color: (x, y, z) => {
       F.sd(x, y, z);
       const p = F.parts, ax = abs(x);
-      if (p.teeth < 0.0012) return [1.35, 1.32, 1.25];
+      if (p.teeth < 0.0012 && !(look.teeth && (ax > 0.58 * F.w || p.low < 0.0052))) return [1.35, 1.32, 1.25];
       if (p.tongue < 0.0008) return [0.62, 0.17, 0.17];
       let c = base;
       c = mixc(c, rosy, 0.5 * exp(-(((ax - 0.045) / 0.019) ** 2 + ((y - 0.079) / 0.015) ** 2)) + 0.4 * exp(-((x / 0.013) ** 2 + ((y - 0.088) / 0.011) ** 2)) * (z < -0.088 ? 1 : 0) + (ax > 0.073 && y > 0.06 ? 0.4 : 0));
@@ -551,10 +681,10 @@ function weave() { // fine cloth weave for the bump map
 }
 
 // a copy of a geometry with everything except the white bits tinted
-function tinted(g, key, c) {
-  return cached(`${key}#${c.getHexString()}`, () => {
+function tinted(g, key, c, all) {
+  return cached(`${key}#${c.getHexString()}${all ? 'd' : ''}`, () => {
     const t = g.clone(), A = t.attributes.color.array, W = g.userData.white;
-    for (let i = 0; i < A.length / 3; i++) if (!W[i]) { A[i * 3] *= c.r; A[i * 3 + 1] *= c.g; A[i * 3 + 2] *= c.b; }
+    for (let i = 0; i < A.length / 3; i++) if (!W[i] || all) { const k = W[i] ? 0.5 : 1; A[i * 3] *= c.r * k; A[i * 3 + 1] *= c.g * k; A[i * 3 + 2] *= c.b * k; }
     return t;
   });
 }
@@ -578,8 +708,9 @@ export function makeAthlete(renderer, opt = {}) {
   const q = opt.quality ?? 1;
   const look = { skin: opt.skin ?? 0xd9a27c, hair: opt.hair ?? 0x2a1a10, beard: opt.beard ?? 0, build: opt.build ?? 1 };
   const std = (color, r, x = {}) => new THREE.MeshStandardMaterial({ color, roughness: r, vertexColors: true, ...x });
+  const U = opt.uniform; // { cloth, trousers, legs: 'puttees' | 'jackboots', legColor, collar, piping, pockets, brass, scarf }
   const M = {
-    shirt: std(0xffffff, 0.72, { map: kitTexture(renderer, { ...opt.kit, long: opt.long }), bumpMap: q < 2 ? weave() : null, bumpScale: 0.35 }),
+    shirt: U ? std(0xffffff, 0.92, { map: tunicTexture(renderer, U), bumpMap: q < 2 ? weave() : null, bumpScale: 0.6 }) : std(0xffffff, 0.72, { map: kitTexture(renderer, { ...opt.kit, long: opt.long }), bumpMap: q < 2 ? weave() : null, bumpScale: 0.35 }),
     shorts: std(opt.shorts ?? 0x111111, 0.7), socks: std(opt.socks ?? 0x111111, 0.85), boots: std(0xffffff, 0.35),
     skin: std(look.skin, 0.52), face: std(0xffffff, 0.5), hair: std(look.hair, 0.62), gloves: std(opt.gloves ?? 0xffffff, 0.6),
     eye: new THREE.MeshStandardMaterial({ map: eyeTexture(opt.iris ?? 0x5b3a1c), roughness: 0.12 }), trim: std(opt.kit?.trim ?? opt.kit?.base ?? 0xffffff, 0.75),
@@ -598,8 +729,13 @@ export function makeAthlete(renderer, opt = {}) {
   }
   holder.updateMatrixWorld(true);
   const skel = new THREE.Skeleton(BONES.map((b) => j[b]));
-  const add = (part, mat, tint) => { const m = new THREE.SkinnedMesh(tint ? tinted(bodyGeo(part, q), part + q, tint) : bodyGeo(part, q), mat); m.castShadow = true; m.receiveShadow = q < 2; m.frustumCulled = false; root.add(m); m.updateMatrixWorld(true); m.bind(skel, new THREE.Matrix4()); return m; };
-  const mesh = {
+  const add = (part, mat, tint, darkSole) => { const m = new THREE.SkinnedMesh(tint ? tinted(bodyGeo(part, q), part + q, tint, darkSole) : bodyGeo(part, q), mat); m.castShadow = true; m.receiveShadow = q < 2; m.frustumCulled = false; root.add(m); m.updateMatrixWorld(true); m.bind(skel, new THREE.Matrix4()); return m; };
+  const addU = (part, mat) => { const m = new THREE.SkinnedMesh(uniformGeo(part, q), mat); m.castShadow = true; m.receiveShadow = q < 2; m.frustumCulled = false; root.add(m); m.updateMatrixWorld(true); m.bind(skel, new THREE.Matrix4()); return m; };
+  const mesh = U ? {
+    shirt: addU('tunic', M.shirt), trousers: addU('trousers', std(U.trousers ?? U.cloth, 0.92)), collar: addU('collar', std(U.collar ?? U.cloth, 0.9)), belt: addU('belt', std(0xffffff, 0.45)), buttons: addU('buttons', std(U.brass ?? 0xd9a441, 0.3, { metalness: 0.35 })),
+    shins: addU(U.legs ?? 'puttees', std(U.legColor ?? U.cloth, U.legs === 'jackboots' ? 0.42 : 0.95)), boots: add('boots', M.boots, new THREE.Color(opt.boots ?? 0x141414), true),
+    ...(U.scarf ? { scarf: addU('scarf', std(U.scarf, 0.95)) } : {}),
+  } : {
     shirt: add(opt.long ? 'shirtLong' : 'shirt', M.shirt), shorts: add('shorts', M.shorts), legs: add('legs', M.skin), socks: add('socks', M.socks), boots: add('boots', M.boots, new THREE.Color(opt.boots ?? 0x141414)), trim: add(opt.long ? 'trimLong' : 'trim', M.trim),
   };
   if (opt.gloves !== undefined) mesh.gloves = add('gloves', M.gloves); else mesh.arms = add('arms', M.skin);
@@ -611,8 +747,10 @@ export function makeAthlete(renderer, opt = {}) {
     const g = new THREE.Group(); g.position.set(s * EYE.x * HEAD_SCALE, EYE.y * HEAD_SCALE, EYE.z * HEAD_SCALE); g.add(m); m.rotation.y = PI / 2; head.add(g);
     return g;
   });
+  if (opt.hat) { mesh.hat = makeHat(opt.hat, opt.hatColor, q); head.add(mesh.hat); }
+  if (opt.moustache) { mesh.moustache = makeMoustache(opt.moustache === true ? look.hair : opt.moustache, opt.moustacheSize ?? 1); head.add(mesh.moustache); }
   root.scale.setScalar(opt.scale ?? 1);
-  const h = { ...j, M, mesh, face, eyes, look, q, scale: opt.scale ?? 1, faces: new Map() };
+  const h = { ...j, M, mesh, face, eyes, look, q, faceQ: opt.faceQ, scale: opt.scale ?? 1, faces: new Map() };
   setFace(h, NEUTRAL);
   return h;
 }
@@ -621,7 +759,7 @@ export function setFace(h, e = {}) {
   const step = h.q > 1 ? 0.5 : 0.1, r = (v) => Math.round(v / step) * step;
   for (const k of Object.keys(E)) if (k !== 'eyeX' && k !== 'eyeY') E[k] = r(E[k]);
   const key = Object.keys(NEUTRAL).map((k) => E[k].toFixed(1)).join();
-  if (!h.faces.has(key)) h.faces.set(key, headGeo(h.look, E, h.q > 1 ? 1.7 : 1));
+  if (!h.faces.has(key)) h.faces.set(key, headGeo(h.look, E, h.faceQ ?? (h.q > 1 ? 1.7 : 1)));
   h.face.geometry = h.faces.get(key);
   for (const g of h.eyes) g.visible = E.blink < 0.95;
   for (const g of h.eyes) g.rotation.set((e.eyeY ?? 0) * 0.4, -(e.eyeX ?? 0) * 0.5, 0); // where the eyes look: eyeX > 0 = his right

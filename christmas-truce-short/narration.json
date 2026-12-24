@@ -1,0 +1,10 @@
+[
+ {"id": "hook",  "text": "On Christmas Day, enemy soldiers stopped a war, and played soccer!", "pause": 0.26, "speed": 1.16},
+ {"id": "war",   "text": "World War One. Two armies, stuck in freezing trenches, so close they could hear each other.", "pause": 0.5},
+ {"id": "eve",   "text": "Then on Christmas Eve, the Germans put up little trees, and started to sing.", "pause": 0.95},
+ {"id": "back",  "text": "And the British sang back!", "pause": 0.85},
+ {"id": "morn",  "text": "In the morning they climbed out, shook hands, swapped hats, and one guy even got a haircut!", "pause": 0.3},
+ {"id": "ball",  "text": "Then somebody brought a ball.", "pause": 0.42},
+ {"id": "game",  "text": "Soldiers remembered two hundred players, no referee, and hats for goalposts!", "pause": 0.3},
+ {"id": "end",   "text": "The generals were furious. But nobody forgot what happened.", "pause": 0.05}
+]

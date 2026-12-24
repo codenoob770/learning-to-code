@@ -1,0 +1,6 @@
+{
+  "name": "christmas-truce-short",
+  "private": true,
+  "type": "module",
+  "description": "The soccer games of the Christmas truce, 25 December 1914. A 3D explainer short. Reuses ../soccer-short/scene and its three.js install."
+}

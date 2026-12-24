@@ -9,6 +9,7 @@ A 28-second vertical video (1080×1920, 30 fps) for a soccer account, the sixth 
 
 **The finished video:** [`the_3_69_second_goal.mp4`](the_3_69_second_goal.mp4)
 **Cover image:** [`cover.jpg`](cover.jpg)
+**Next in the series:** [`../christmas-truce-short`](../christmas-truce-short) (the Christmas soldiers stopped a war to play soccer)
 
 Why this topic:
 
