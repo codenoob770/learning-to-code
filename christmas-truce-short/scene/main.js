@@ -388,7 +388,7 @@ function hookGame(t) { // t = seconds after the first frame
 const HOOK_CAM = [V(0.62, 0.62, 2.0), V(-0.1, 1.22, -2.4), 54];
 const HD = { x: 0.8, map: monotone([HK.save, HK.save + 0.5, HK.party - 0.35, HK.party], [0, 0.3, 0.66, 0.95]) };
 const hook = {
-  blur: (t) => (t < HK.save ? 5 : t < HK.party ? 4 : 3),
+  blur: (t) => (t < HK.save ? 5 : t < HK.party ? 4 : 1), // no blur on the hug: bouncing faces have to stay crisp
   scene(t) {
     reset();
     if (t < HK.save) {
