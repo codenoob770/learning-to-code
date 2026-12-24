@@ -610,14 +610,16 @@ const end = {
 // ---------------------------------------------------------------- frame
 const SHOTS = { hook, war, eve, back, morn, ball: ballShot, game, end };
 const FLASH = [[HK.save, 0.25], [HK.party, 0.3], [SH.morn.t0, 0.45], [MO.shake, 0.2], [MO.swap, 0.2], [MO.cut, 0.2], [SH.game.t0, 0.25], [GA.ref, 0.25], [GA.hats, 0.25], [SH.end.t0, 0.25], [EN.photo, 0.6]];
+const INNER = [HK.save, HK.party, MO.shake, MO.swap, MO.cut, GA.ref, GA.hats, EN.photo]; // cuts inside a shot
 const SHUTTER = 0.45 / 30; // how long each frame is exposed, for motion blur
 window.BLUR = Number(new URLSearchParams(location.search).get('blur') ?? 1); // ?blur=0 for quick previews
 window.renderFrame = (t) => {
   const frame = Math.round(t * 30), sh = SHOT_LIST.find((s) => t >= s.t0 && t < s.t1) ?? SHOT_LIST.at(-1), X = SHOTS[sh.id];
   const n = window.BLUR ? X.blur?.(t) ?? 1 : 1;
   bg.clearRect(0, 0, W, H); fx.clearRect(0, 0, W, H); glc.style.visibility = n > 1 ? 'hidden' : 'visible';
+  const t0 = Math.max(sh.t0, ...INNER.filter((c) => c <= t)); // the blur never reaches back over a cut
   for (let i = 0; i < n; i++) {
-    const u = n > 1 ? clamp(t + ((i + 1) / n - 1) * SHUTTER, sh.t0 + (i + 1) * 1e-4, sh.t1 - 1e-4) : t;
+    const u = n > 1 ? clamp(t + ((i + 1) / n - 1) * SHUTTER, t0 + (i + 1) * 1e-4, sh.t1 - 1e-4) : t;
     X.scene(u); renderer.render(S, camera);
     if (n > 1) { bg.globalAlpha = 1 / (i + 1); bg.drawImage(glc, 0, 0); bg.globalAlpha = 1; }
   }
