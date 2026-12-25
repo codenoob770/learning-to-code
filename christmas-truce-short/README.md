@@ -8,6 +8,8 @@ A 31-second vertical video (1080×1920, 30 fps) for a soccer account, the sevent
 [`../longest-goal-short`](../longest-goal-short) (the 96-meter goal nobody saw) and
 [`../fastest-goal-short`](../fastest-goal-short) (the 3.69-second goal).
 
+**Next in the series:** [`../pickles-short`](../pickles-short) (the dog who found the stolen World Cup)
+
 **The finished video:** [`the_christmas_truce_game.mp4`](the_christmas_truce_game.mp4)
 **Cover image:** [`cover.jpg`](cover.jpg)
 

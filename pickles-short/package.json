@@ -1,0 +1,6 @@
+{
+  "name": "pickles-short",
+  "private": true,
+  "type": "module",
+  "description": "Pickles, the dog who found the stolen World Cup trophy in 1966. A 3D explainer short. Reuses ../soccer-short/scene and its three.js install."
+}

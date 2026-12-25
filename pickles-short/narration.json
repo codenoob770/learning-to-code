@@ -1,0 +1,10 @@
+[
+ {"id": "hook",  "text": "This dog saved the World Cup!", "pause": 0.34, "speed": 1.1},
+ {"id": "theft", "text": "In nineteen sixty-six, somebody stole the real trophy in London!", "pause": 0.42},
+ {"id": "cops",  "text": "Police got a ransom note, but they couldn't find it anywhere.", "pause": 0.4},
+ {"id": "sniff", "text": "A week later, this dog, Pickles, sniffed something under a hedge.", "pause": 0.75},
+ {"id": "find",  "text": "His owner ripped it open. It was the World Cup!", "pause": 0.5},
+ {"id": "sus",   "text": "Police even thought the owner did it!", "pause": 0.4},
+ {"id": "hero",  "text": "But Pickles was a hero! He got a medal, a movie role, and a year of free dog food!", "pause": 0.42},
+ {"id": "end",   "text": "And when England won the World Cup, guess who came to the party?", "pause": 0.1}
+]
