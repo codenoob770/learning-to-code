@@ -1,0 +1,15 @@
+{
+  "name": "screen-pet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bip, a tiny robot who lives on your screen",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "electron": "^45.8.2",
+    "koffi": "^3.5.1"
+  }
+}

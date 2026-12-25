@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; user-select: none; pointer-events: none; font: 14px/1.35 "Segoe UI", system-ui, sans-serif; color: #1d1b3a; }
+.hit { pointer-events: auto; }
+#pet, #shadow, .thing, .print, .bit { position: absolute; left: 0; top: 0; }
+#pet { image-rendering: pixelated; cursor: grab; transform-origin: 50% 80%; }
+#pet.held { cursor: grabbing; }
+#shadow { border-radius: 50%; background: rgba(20, 16, 50, .22); }
+.print { border-radius: 40%; animation: fade 14s linear forwards; }
+.bit { font-size: 20px; font-weight: 700; animation: rise 1.4s ease-out forwards; text-shadow: 0 1px 2px rgba(255, 255, 255, .8); }
+.thing { font-size: 30px; line-height: 1; }
+.front { z-index: 1; }
+.ball { cursor: grab; font-size: 34px; }
+#bubble { position: absolute; z-index: 2; left: 0; top: 0; max-width: 240px; padding: 8px 12px; background: #fdfcff; border: 3px solid #1d1b3a; border-radius: 12px; box-shadow: 0 4px 0 rgba(29, 27, 58, .25); }
+#menu { position: absolute; z-index: 3; width: 268px; padding: 10px; background: #fdfcff; border: 3px solid #1d1b3a; border-radius: 14px; box-shadow: 0 6px 0 rgba(29, 27, 58, .3); }
+#menu[hidden], #bubble[hidden] { display: none; }
+#menu h1 { margin: 0 4px 8px; font-size: 15px; }
+#menu .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#menu hr { border: 0; border-top: 2px solid #e4e0f7; margin: 8px 0; }
+#menu button { padding: 7px 8px; font: inherit; text-align: left; color: inherit; background: #efecff; border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+#menu button:hover { background: #6a5cff; color: #fff; }
+.note { position: absolute; left: 0; top: 0; width: 200px; min-height: 110px; padding: 30px 14px 14px; background: #ffe98a; border-radius: 3px; box-shadow: 0 6px 14px rgba(20, 16, 50, .3); cursor: grab; animation: pop .25s ease-out; font-size: 15px; }
+.note button { position: absolute; right: 4px; top: 4px; width: 26px; height: 24px; border: 0; background: transparent; font: 700 16px/1 inherit; color: #8a6d00; cursor: pointer; }
+.note button:hover { background: rgba(0, 0, 0, .12); border-radius: 4px; }
+.note canvas { display: block; width: 100px; height: 100px; margin: 0 auto 8px; image-rendering: pixelated; }
+@keyframes fade { 0%, 60% { opacity: .85; } to { opacity: 0; } }
+@keyframes rise { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -60px; } }
+@keyframes pop { from { opacity: 0; scale: .6; } }
