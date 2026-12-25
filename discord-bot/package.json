@@ -1,8 +1,8 @@
 {
-  "name": "soccer-trivia-bot",
-  "version": "1.0.0",
+  "name": "claude-bot",
+  "version": "2.0.0",
   "private": true,
-  "description": "A Discord bot that runs soccer trivia and keeps score",
+  "description": "A fan-made Discord bot that chats using Claude, sets up servers, moderates and runs games",
   "main": "bot.js",
   "scripts": {
     "start": "node bot.js",
@@ -12,6 +12,7 @@
     "node": ">=18"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "discord.js": "^14.29.0"
   }
 }

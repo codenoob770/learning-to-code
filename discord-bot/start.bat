@@ -1,5 +1,5 @@
 @echo off
-title Soccer Trivia Bot
+title Claude Bot
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
@@ -8,7 +8,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist "node_modules\discord.js" (
+if not exist "node_modules\@anthropic-ai\sdk" (
   echo Setting up. This only happens the first time...
   call npm install --no-fund --no-audit
   if errorlevel 1 (

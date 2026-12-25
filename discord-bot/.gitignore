@@ -1,4 +1,4 @@
 node_modules/
 .env
-scores.json
-scores.json.tmp
+data.json
+data.json.tmp

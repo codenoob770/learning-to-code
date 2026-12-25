@@ -1,176 +1,189 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline/promises');
+const Anthropic = require('@anthropic-ai/sdk');
 const {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, Client, EmbedBuilder, Events,
-  GatewayIntentBits, InteractionContextType, MessageFlags, SlashCommandBuilder,
+  Client, EmbedBuilder, Events, GatewayIntentBits, InteractionContextType, MessageType, PermissionsBitField, SlashCommandBuilder,
 } = require('discord.js');
-const questions = require('./questions');
+const config = require('./config');
+const { createStore } = require('./lib/store');
+const { createLevels } = require('./lib/levels');
+const { createModeration } = require('./lib/moderation');
+const { createSetup, BOT_PERMISSIONS } = require('./lib/setup');
+const { createGames } = require('./lib/games');
+const { createChat, split } = require('./lib/chat');
 
-const ROUND_SECONDS = 15;
-const LETTERS = ['A', 'B', 'C', 'D'];
-const TOKEN_FILE = path.join(__dirname, '.env');
-const SCORES_FILE = path.join(__dirname, 'scores.json');
+const ENV_FILE = path.join(__dirname, '.env');
+const PING_ONLY_AUTHOR = { parse: [], repliedUser: true }; // nobody can trick the chat into pinging people
 
-const commands = [
-  ['trivia', 'Start a soccer trivia question'],
-  ['leaderboard', 'See who has the most trivia points'],
-  ['soccerfact', 'Get a random soccer fact'],
-].map(([name, description]) => new SlashCommandBuilder()
-  .setName(name).setDescription(description)
-  .setContexts(InteractionContextType.Guild).toJSON());
+function createBot({ store, anthropic, settings = config, roundMs }) {
+  const levels = createLevels({ store });
+  const moderation = createModeration({ store, config: settings });
+  const setup = createSetup({ store, config: settings, log: moderation.log });
+  const games = createGames({ levels, roundMs });
+  const chat = createChat({ anthropic, store, config: settings });
 
-function shuffle(list) {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
-function createGame({ scoresFile = SCORES_FILE, roundMs = ROUND_SECONDS * 1000 } = {}) {
-  // Scores look like { serverId: { userId: points } }
-  const scores = fs.existsSync(scoresFile) ? JSON.parse(fs.readFileSync(scoresFile, 'utf8')) : {};
-  const rounds = new Map(); // one round at a time in each channel
-  let deck = [];
-
-  function saveScores() {
-    // Write a copy first so a crash can't leave a half-written scores file.
-    fs.writeFileSync(`${scoresFile}.tmp`, JSON.stringify(scores, null, 2));
-    fs.renameSync(`${scoresFile}.tmp`, scoresFile);
+  async function ask(interaction) {
+    await interaction.deferReply();
+    const question = interaction.options.getString('question');
+    const [first, ...rest] = split(`> ${question.replace(/\n/g, ' ')}\n${await chat.reply(interaction.channelId, interaction.member, question)}`);
+    await interaction.editReply({ content: first, allowedMentions: { parse: [] } });
+    for (const part of rest) await interaction.followUp({ content: part, allowedMentions: { parse: [] } });
   }
 
-  function nextQuestion() {
-    if (deck.length === 0) deck = shuffle(questions); // no repeats until all are used
-    return deck.pop();
-  }
-
-  function buttons(round, finished) {
-    return new ActionRowBuilder().addComponents(round.options.map((text, i) => {
-      const right = text === round.question.answers[0];
-      return new ButtonBuilder()
-        .setCustomId(`${round.id}:${i}`)
-        .setLabel(`${LETTERS[i]}. ${text}`)
-        .setStyle(finished && right ? ButtonStyle.Success : finished ? ButtonStyle.Secondary : ButtonStyle.Primary)
-        .setDisabled(finished);
-    }));
-  }
-
-  async function startTrivia(interaction) {
-    const { channelId, guildId } = interaction;
-    if (rounds.has(channelId)) {
-      return interaction.reply({ content: 'A question is already going here. Answer that one first! ⚽', flags: MessageFlags.Ephemeral });
-    }
-    const question = nextQuestion();
-    const round = { id: interaction.id, question, options: shuffle(question.answers), guesses: new Map() };
-    rounds.set(channelId, round);
-    try {
-      await interaction.reply({
-        embeds: [new EmbedBuilder().setColor(0x2ecc71).setTitle('⚽ Soccer trivia').setDescription(`**${question.q}**`)
-          .setFooter({ text: `${roundMs / 1000} seconds. One guess each!` })],
-        components: [buttons(round, false)],
-      });
-    } catch (error) {
-      rounds.delete(channelId);
-      throw error;
-    }
-    setTimeout(() => {
-      finishTrivia(interaction, round, guildId).catch((error) => console.error('Could not finish a round:', error.message));
-    }, roundMs);
-  }
-
-  async function finishTrivia(interaction, round, guildId) {
-    rounds.delete(interaction.channelId);
-    const correct = round.question.answers[0];
-    const winners = [...round.guesses].filter(([, guess]) => guess === correct).map(([userId]) => userId);
-    if (winners.length > 0) {
-      const server = (scores[guildId] ??= {});
-      for (const userId of winners) server[userId] = (server[userId] ?? 0) + 1;
-      saveScores();
-    }
-    // Only name the first 20 so the message never gets too long.
-    const names = winners.slice(0, 20).map((id) => `<@${id}>`).join(' ') + (winners.length > 20 ? ` and ${winners.length - 20} more` : '');
-    const result = winners.length > 0 ? `🎉 +1 point: ${names}`
-      : round.guesses.size > 0 ? 'Nobody got it this time!' : 'Nobody answered!';
-    await interaction.editReply({
-      embeds: [new EmbedBuilder().setColor(0xf1c40f).setTitle('⚽ Time\'s up!')
-        .setDescription(`**${round.question.q}**\n\n✅ **${correct}**\n${round.question.fact}\n\n${result}`)
-        .setFooter({ text: 'Type /trivia for another one' })],
-      components: [buttons(round, true)],
-    });
-  }
-
-  function answer(interaction) {
-    const [roundId, index] = interaction.customId.split(':');
-    const round = rounds.get(interaction.channelId);
-    const say = (content) => interaction.reply({ content, flags: MessageFlags.Ephemeral });
-    if (!round || round.id !== roundId) return say('That question is over. Type /trivia for a new one!');
-    if (round.guesses.has(interaction.user.id)) return say('You already guessed! One guess each. 😄');
-    const guess = round.options[Number(index)];
-    round.guesses.set(interaction.user.id, guess);
-    return say(`Locked in: **${guess}** 🔒`);
-  }
-
-  function leaderboard(interaction) {
-    const top = Object.entries(scores[interaction.guildId] ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const lines = top.map(([id, points], i) => `${['🥇', '🥈', '🥉'][i] ?? `${i + 1}.`} <@${id}>: ${points} point${points === 1 ? '' : 's'}`);
+  function help(interaction) {
+    const list = (commands) => commands.map(({ data }) => `\`/${data.name}\` ${data.description}`).join('\n');
     return interaction.reply({
-      embeds: [new EmbedBuilder().setColor(0x3498db).setTitle('🏆 Leaderboard')
-        .setDescription(lines.join('\n') || 'No points yet. Type /trivia to start!')],
+      embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle(`👋 I'm ${settings.botName}!`)
+        .setDescription('Ping me to chat, or use these commands.')
+        .addFields(
+          { name: '💬 Chat and levels', value: list([askCommand, ...levels.commands]) },
+          { name: '🎮 Games and fun', value: list(games.commands) },
+          { name: '🛠️ Server (admins)', value: list(setup.commands) },
+          { name: '🛡️ Moderation (mods)', value: list(moderation.commands) },
+        )
+        .setFooter({ text: 'Fan-made bot, powered by Claude. Not made or run by Anthropic.' })],
+      flags: 64,
     });
   }
 
-  function soccerFact(interaction) {
-    const { fact } = questions[Math.floor(Math.random() * questions.length)];
-    return interaction.reply(`⚽ ${fact}`);
-  }
+  const askCommand = { run: ask, data: new SlashCommandBuilder().setName('ask').setDescription('Ask me anything').addStringOption((o) => o.setName('question').setDescription('What do you want to know?').setMaxLength(1500).setRequired(true)) };
+  const helpCommand = { run: help, data: new SlashCommandBuilder().setName('help').setDescription('See everything I can do') };
+  const all = [askCommand, helpCommand, ...levels.commands, ...games.commands, ...setup.commands, ...moderation.commands];
+  const byName = new Map(all.map((command) => [command.data.name, command]));
+  const buttons = { ...games.buttons, ...setup.buttons };
 
-  async function handle(interaction) {
-    if (interaction.isButton()) return answer(interaction);
-    if (!interaction.isChatInputCommand()) return undefined;
-    if (interaction.commandName === 'trivia') return startTrivia(interaction);
-    if (interaction.commandName === 'leaderboard') return leaderboard(interaction);
-    if (interaction.commandName === 'soccerfact') return soccerFact(interaction);
+  function route(interaction) {
+    if (interaction.isChatInputCommand()) {
+      const command = byName.get(interaction.commandName);
+      if (command?.needs && !interaction.memberPermissions.has(command.needs)) return interaction.reply({ content: 'You don\'t have permission to use that.', flags: 64 });
+      return command?.run(interaction);
+    }
+    if (interaction.isButton() || interaction.isModalSubmit()) {
+      const [name, ...rest] = interaction.customId.split(':');
+      return (interaction.isButton() ? buttons : games.modals)[name]?.(interaction, rest);
+    }
     return undefined;
   }
 
-  return { handle };
+  async function onInteraction(interaction) {
+    try {
+      await route(interaction);
+    } catch (error) {
+      console.error('Something went wrong:', error.message);
+      const content = error.code === 50013 || error.code === 50001
+        ? 'Discord says I\'m not allowed to do that. Drag my role to the top in Server Settings > Roles, then try again.'
+        : 'Something went wrong. Try again!';
+      const send = interaction.deferred || interaction.replied ? interaction.followUp({ content, flags: 64 }) : interaction.reply({ content, flags: 64 });
+      await send.catch(() => {});
+    }
+  }
+
+  async function onMessage(message) {
+    try {
+      if (!message.inGuild() || message.author.bot) return;
+      if (message.type === MessageType.UserJoin) {
+        await setup.welcome(message);
+        return;
+      }
+      if (![MessageType.Default, MessageType.Reply].includes(message.type) || !message.member) return;
+      if (await moderation.checkFlood(message)) return;
+
+      const level = await levels.giveSometimes(message.member, 15 + Math.floor(Math.random() * 11), 'chat');
+      if (level) {
+        const channel = message.guild.channels.cache.get(store.guild(message.guildId).levelChannelId) ?? message.channel;
+        await channel.send(`🎉 <@${message.author.id}> reached **level ${level}**!`).catch(() => {});
+      }
+
+      if (message.mentions.has(message.client.user, { ignoreEveryone: true, ignoreRoles: true })) await answer(message);
+    } catch (error) {
+      console.error('Something went wrong with a message:', error.message);
+    }
+  }
+
+  async function answer(message) {
+    const text = message.content.replaceAll(new RegExp(`<@!?${message.client.user.id}>`, 'g'), '').trim() || 'Hi!';
+    const typing = setInterval(() => message.channel.sendTyping().catch(() => {}), 8000);
+    message.channel.sendTyping().catch(() => {});
+    try {
+      const [first, ...rest] = split(await chat.reply(message.channelId, message.member, text));
+      await message.reply({ content: first, allowedMentions: PING_ONLY_AUTHOR });
+      for (const part of rest) await message.channel.send({ content: part, allowedMentions: { parse: [] } });
+    } finally {
+      clearInterval(typing);
+    }
+  }
+
+  return { onInteraction, onMessage, commands: all.map(({ data }) => data.setContexts(InteractionContextType.Guild).toJSON()) };
 }
 
-function savedToken() {
-  if (process.env.DISCORD_TOKEN) return process.env.DISCORD_TOKEN.trim();
-  if (!fs.existsSync(TOKEN_FILE)) return '';
-  return fs.readFileSync(TOKEN_FILE, 'utf8').match(/^DISCORD_TOKEN=(.*)$/m)?.[1].trim() ?? '';
+// ---- Starting the bot ----
+
+function readEnv() {
+  const text = fs.existsSync(ENV_FILE) ? fs.readFileSync(ENV_FILE, 'utf8') : '';
+  return Object.fromEntries([...text.matchAll(/^([A-Z_]+)=(.*)$/gm)].map(([, key, value]) => [key, value.trim()]));
 }
 
-async function askForToken() {
+function saveEnv(changes) {
+  const values = Object.entries({ ...readEnv(), ...changes }).filter(([, value]) => value);
+  fs.writeFileSync(ENV_FILE, values.map(([key, value]) => `${key}=${value}\n`).join(''), { mode: 0o600 });
+}
+
+async function prompt(question) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  const token = (await rl.question('\nPaste your bot token here, then press Enter:\n> ')).trim();
+  const answer = (await rl.question(question)).trim();
   rl.close();
-  fs.writeFileSync(TOKEN_FILE, `DISCORD_TOKEN=${token}\n`, { mode: 0o600 });
-  return token;
+  return answer;
+}
+
+async function getKeys() {
+  const saved = { ...readEnv(), ...process.env };
+  let token = saved.DISCORD_TOKEN;
+  if (!token) {
+    token = await prompt('\nPaste your Discord bot token here, then press Enter:\n> ');
+    saveEnv({ DISCORD_TOKEN: token });
+  }
+  let claudeKey = saved.ANTHROPIC_API_KEY;
+  if (!claudeKey && process.stdin.isTTY) {
+    claudeKey = await prompt('\nTo turn on chatting, paste a Claude API key (see README.md).\nOr just press Enter to skip it. Everything else still works:\n> ');
+    if (claudeKey) saveEnv({ ANTHROPIC_API_KEY: claudeKey });
+  }
+  return { token, claudeKey };
+}
+
+// Sets the bot's name and picture once. After that, you can change them in the Developer Portal.
+async function setProfile(client, store) {
+  if (store.data.profileSet) return;
+  try {
+    await client.user.edit({ username: config.botName, avatar: path.join(__dirname, 'assets', 'avatar.png') });
+    store.data.profileSet = true;
+    store.save();
+  } catch (error) {
+    console.error('Could not set the bot\'s name and picture. You can do it in the Developer Portal:', error.message);
+  }
 }
 
 async function main() {
-  const token = savedToken() || await askForToken();
-  const client = new Client({ intents: [GatewayIntentBits.Guilds] });
-  const game = createGame();
+  const { token, claudeKey } = await getKeys();
+  const store = createStore(path.join(__dirname, 'data.json'));
+  const bot = createBot({ store, anthropic: claudeKey ? new Anthropic({ apiKey: claudeKey }) : null });
+  const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages], allowedMentions: { parse: ['users'], repliedUser: true } });
 
   client.on(Events.Error, (error) => console.error('Discord connection problem:', error.message));
-  client.on(Events.InteractionCreate, (interaction) => {
-    game.handle(interaction).catch((error) => console.error('Something went wrong:', error.message));
-  });
+  client.on(Events.InteractionCreate, bot.onInteraction);
+  client.on(Events.MessageCreate, bot.onMessage);
   client.once(Events.ClientReady, async () => {
     try {
-      await client.application.commands.set(commands);
+      await client.application.commands.set(bot.commands);
     } catch (error) {
       console.error('Could not set up the commands:', error.message);
     }
-    console.log(`\n✅ ${client.user.tag} is online!`);
+    await setProfile(client, store);
+    client.user.setActivity('/help');
+    console.log(`\n✅ ${client.user.username} is online! Chatting is ${claudeKey ? 'ON' : 'OFF (no Claude API key)'}.`);
     console.log('\nTo add it to a server, open this link and pick the server:');
-    console.log(`https://discord.com/oauth2/authorize?client_id=${client.application.id}&scope=bot+applications.commands&permissions=0`);
-    console.log('\nThen type /trivia in the server. Keep this window open, because closing it turns the bot off.');
+    console.log(`https://discord.com/oauth2/authorize?client_id=${client.application.id}&scope=bot+applications.commands&permissions=${new PermissionsBitField(BOT_PERMISSIONS).bitfield}`);
+    console.log('\nThen type /setup in the server. Keep this window open, because closing it turns the bot off.');
   });
 
   try {
@@ -178,7 +191,7 @@ async function main() {
   } catch (error) {
     await client.destroy();
     if (error.code === 'TokenInvalid') {
-      if (!process.env.DISCORD_TOKEN) fs.rmSync(TOKEN_FILE, { force: true });
+      if (!process.env.DISCORD_TOKEN) saveEnv({ DISCORD_TOKEN: '' });
       console.error('\n❌ Discord did not accept that token. Copy it again (Bot tab, then Reset Token) and start the bot again.');
     } else {
       console.error('\n❌ Could not connect to Discord:', error.message);
@@ -187,5 +200,5 @@ async function main() {
   }
 }
 
-module.exports = { commands, createGame };
+module.exports = { createBot };
 if (require.main === module) main();
