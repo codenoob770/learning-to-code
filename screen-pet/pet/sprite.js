@@ -36,9 +36,12 @@ function drawPet(canvas, scale, pose) {
   px(7, 18, 8, 5, c.body);
   px(7, 22, 8, 1, c.bodyDark);
   px(9, 19, 4, 2, c.glow);
-  const armY = { down: [18, 18], up: [13, 13], wave: [18, pose.step !== null || pose.lit ? 13 : 15], front: [19, 19] }[pose.arms ?? 'down'];
-  px(3, armY[0], 3, 4, c.line); px(4, armY[0] + 1, 2, 2, c.shell);
-  px(16, armY[1], 3, 4, c.line); px(16, armY[1] + 1, 2, 2, c.shell);
+  // Each arm is [how far out, how far down]. Raised arms stick out below the ears.
+  const [down, front, up] = [[0, 18], [-1, 19], [2, 15]];
+  const waving = pose.lit ? up : [1, 16];
+  const [leftArm, rightArm] = { down: [down, down], front: [front, front], up: [up, up], wave: [down, waving] }[pose.arms ?? 'down'];
+  px(3 - leftArm[0], leftArm[1], 4, 4, c.line); px(4 - leftArm[0], leftArm[1] + 1, 2, 2, c.shell);
+  px(15 + rightArm[0], rightArm[1], 4, 4, c.line); px(16 + rightArm[0], rightArm[1] + 1, 2, 2, c.shell);
 
   // Antenna, unless a hat is sitting there.
   if (!pose.hat || pose.hat === 'none' || pose.hat === 'headband') {
