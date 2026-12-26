@@ -906,6 +906,19 @@ a:hover {
   }
 }
 
+.project + .project {
+  margin-top: 1.25rem;
+}
+
+/* A picture of the project. Tapping it opens the project too. */
+.project__picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
 .project__body {
   display: flex;
   flex-direction: column;
