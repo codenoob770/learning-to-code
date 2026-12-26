@@ -375,7 +375,6 @@ function benchCrew(t, k, up = 0, lay = 1) { // k: how angry (0..1), up: 0 sittin
 }
 const taunt = (t) => { const s = Math.sin(t * 13); return { ...POSES.stand, torsoZ: 0.13 * s, headX: 0.03, headY: 0.12 * Math.sin(t * 6.5), hipZ: [-0.04 - 0.08 * s, 0.04 - 0.08 * s], shX: [1.72 + 0.1 * Math.sin(t * 26), 1.72 - 0.1 * Math.sin(t * 26)], shZ: [-0.92, 0.92], elX: [2.2, 2.2] }; };
 const tease = {
-  blur: (t) => (t > TE.kick && t < TE.net + 0.1 ? 3 : 1),
   scene(t) {
     reset();
     if (t < TE.dance) { // seen from behind the net
@@ -384,7 +383,7 @@ const tease = {
       if (t < TE.net + 0.05) { const q = run ? B0.clone().add(V(0, 0, 4.6 * (TE.kick - 0.22 - t))) : B0; b.position.copy(u < 0 ? q : vlerp(B0, B1, v).add(V(0, 0.9 * Math.sin(Math.PI * v) * 0.6, 0))); b.userData.mesh.rotation.set(-t * (u < 0 ? 12 : 20), 0, 0); } else { const w = t - TE.net - 0.05; b.position.set(-0.72, Math.max(0.11, 1.62 - 4.9 * w * w), -1.24 + 0.2 * Math.min(1, w)); }
       const c = t - TE.net, bul = c < 0 ? 0 : 0.62 * Math.exp(-c * 2.6) * Math.abs(Math.cos(c * 7)) + 0.12; if (c > -0.03) goal.userData.setBulge(V(-0.72, 1.62, -1.37), bul, V(-0.1, 0.1, -1).normalize(), 0.62);
       if (t < TE.net + 0.1) { const p = run ? runPose(t * 15) : kickPose(ph); person(h, x0, 0, z0 + (run ? 4.6 * (TE.kick - 0.22 - t) : 0), 0.12, p, { open: 0.6, brow: -0.5, smile: 0.2 }); } else { const w = t - TE.net - 0.1, p = { ...runPose(w * 13), shX: [2.6, 2.7], shZ: [-0.45, 0.45], elX: [0.3, 0.3], headX: 0.15 }; person(h, x0 - 1.0 * w, 0, z0 - 3.3 * w, 0.15, p, { smile: 1, open: 1, brow: 0.6 }); }
-      const kd = easeOut3((t - TE.kick - 0.12) / 0.42), k = C.keeper, kp = mixPose({ ...POSES.keeper, headX: 0.1 }, { ...POSES.stand, ground: false, shX: [2.95, 2.95], shZ: [-0.1, 0.1], elX: [0.2, 0.2], hipX: [0.1, 0.5], knee: [-0.3, -1.0], headX: 0.2 }, clamp(kd * 1.6)); person(k, lerp(0.42, 0.12, kd), kd > 0 ? 0.5 * Math.sin(Math.PI * Math.min(1, kd * 0.8)) : 0, 0.5, Math.PI, kp, kd > 0 ? SHOCK : { brow: -0.4, open: 0.1 }); { const q = clamp((t - TE.net + 0.06) / 0.3), ld = q * q; k.holder.rotation.z = 1.05 * kd + 0.44 * ld; k.holder.position.y = lerp(0.75 * Math.sin(Math.PI * Math.min(0.72, kd * 0.72)), 0.17, ld) + (q >= 1 ? 0.05 * Math.abs(Math.sin((t - TE.net - 0.24) * 14)) * Math.exp(-(t - TE.net - 0.24) * 9) : 0); }
+      const kd = smooth(TE.kick + 0.02, TE.kick + 0.62, t), k = C.keeper, kp = mixPose({ ...POSES.keeper, headX: 0.1 }, { ...POSES.stand, ground: false, shX: [2.95, 2.95], shZ: [-0.1, 0.1], elX: [0.2, 0.2], hipX: [0.1, 0.5], knee: [-0.3, -1.0], headX: 0.2 }, clamp(kd * 1.6)); person(k, lerp(0.42, 0.12, kd), kd > 0 ? 0.5 * Math.sin(Math.PI * Math.min(1, kd * 0.8)) : 0, 0.5, Math.PI, kp, kd > 0 ? SHOCK : { brow: -0.4, open: 0.1 }); { const q = clamp((t - TE.net + 0.06) / 0.3), ld = q * q; k.holder.rotation.z = 1.05 * kd + 0.44 * ld; k.holder.position.y = lerp(0.75 * Math.sin(Math.PI * Math.min(0.72, kd * 0.72)), 0.17, ld) + (q >= 1 ? 0.05 * Math.abs(Math.sin((t - TE.net - 0.24) * 14)) * Math.exp(-(t - TE.net - 0.24) * 9) : 0); }
       const L = []; for (let i = 0; i < 7; i++) { const w = Math.max(0, t - TE.net - 0.1), s = [-3.1, -1.9, 3.3, 4.6, -4.4, 0.3, 2.6][i], z = [17, 21, 19, 24, 26, 28, 30][i]; L.push({ id: 40 + i, team: i < 5 ? 1 : 0, x: s * (1 - 0.25 * w), z: z - (i < 5 ? 5.2 : 2.6) * (t - SH.tease.t0) * 0.6 - w * 1.2, pose: POSE.run(t * 13 + i * 2.1), v: i < 5 && w > 0 ? 1 : 0 }); } mob.set(L);
       const z = smooth(SH.tease.t0, TE.net, t); cam(vlerp(V(-0.12, 1.15, -4.9), V(-0.3, 1.25, -4.5), z), vlerp(V(0.35, 1.25, 4), V(-0.12, 1.4, 4), smooth(TE.kick, TE.net, t)), 55); shake(t, TE.net, 0.03); focus(0, 4, 8);
     } else if (t < TE.mad) {
@@ -417,7 +416,6 @@ function brawl(t, k, o = {}) {
 }
 const POWS = [['POW!', 250, 560, 0.02, -0.15, '#ffd60a'], ['BONK!', 830, 470, 0.24, 0.12, '#7fd6ff'], ['OUCH!', 300, 880, 0.46, 0.1, '#ff9f43'], ['HEY!', 830, 830, 0.68, -0.1, '#b6f36b']];
 const run = {
-  blur: (t) => (t >= RU.go && t < RU.cloud ? 3 : 1),
   scene(t) {
     reset(); const h = C.tease;
     if (t < RU.go) { // he hears something behind him
@@ -446,7 +444,6 @@ const run = {
 // ================================================================= 4. So many that he has to write a list
 const LI = { look: SEG.list.start + 0.1, card: wordT('list', 'ref') - 0.05, bonk: wordT('list', 'show') + 0.04, write: wordT('list', 'he') - 0.05, roll: wordT('list', 'write') - 0.06 }, RZ = 76;
 const list = {
-  blur: (t) => (t > LI.bonk - 0.12 && t < LI.bonk + 0.25 ? 3 : 1),
   scene(t) {
     reset(); crowd(t, 0.8); const h = C.ref;
     if (t < LI.write) {
@@ -570,7 +567,7 @@ const end = {
 const SHOTS = { hook, tease, run, list, count, even, next, end };
 const FLASH = SHOT_LIST.slice(1).map((s) => [s.t0, 0.3]);
 const INNER = [HK.n53, TE.dance, TE.mad, RU.go, RU.cloud, LI.write, CO.c, CO.b, EV.line, NE.line]; // cuts inside a shot
-const SHUTTER = 0.45 / 30; // how long each frame is exposed, for motion blur
+const SHUTTER = 0.45 / 30; // how long each frame is exposed, for motion blur (only in shots where faces hold still: blurred eyes look creepy)
 window.BLUR = Number(new URLSearchParams(location.search).get('blur') ?? 1); // ?blur=0 for quick previews
 const capY = (t) => (t >= SH.count.t0 && t < CO.c ? 1330 : 1235);
 window.renderFrame = (t) => {
