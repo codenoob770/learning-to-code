@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    Spec Test: find out how good a computer is.
+
+      index.html -> the words and boxes on the page
+      style.css  -> how it looks (the whole page is a circuit board!)
+      parts.js   -> the big list of GPUs and CPUs
+      games.js   -> the list of games, and the FPS guesser
+      scene.js   -> Chip City, the 3D scene that tests the GPU
+      tests.js   -> the CPU, RAM, SSD and screen tests, and the scores
+      app.js     -> the buttons, the report card and the FPS page
+      extras.js  -> the upgrade finder, the FPS viewer and the score card
+  -->
+  <meta charset="UTF-8">
+  <title>Spec Test</title>
+  <meta name="claude:search" content="A computer spec test. Press Start and it measures the CPU, GPU, RAM, SSD and screen, then gives every part a score out of 10 on a page drawn like a motherboard. It also guesses the FPS you would get in popular games at every setting and resolution, finds the bottleneck, tries out upgrades and makes a score card to share. Also known as a PC benchmark or FPS calculator.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Test your computer, get a score out of 10 for every part, and see how much FPS you'd get in popular games.">
+  <meta name="theme-color" content="#0b5540">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Tektur:wght@500..800&display=swap">
+
+  <!-- "?v=1" makes browsers download the newest version after an update -->
+  <link rel="stylesheet" href="style.css?v=1">
+  <script src="parts.js?v=1" defer></script>
+  <script src="games.js?v=1" defer></script>
+  <script src="scene.js?v=1" defer></script>
+  <script src="tests.js?v=1" defer></script>
+  <script src="app.js?v=1" defer></script>
+  <script src="extras.js?v=1" defer></script>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="top">
+    <div class="wrap top__inner">
+      <a class="brand" href="#test">Spec Test</a>
+      <!-- The tabs look like the gold pins on the edge of a graphics card -->
+      <nav class="tabs" aria-label="Pages">
+        <a href="#test" data-tab="test">Test</a>
+        <a href="#fps" data-tab="fps">Games</a>
+        <a href="#upgrade" data-tab="upgrade">Upgrade</a>
+        <a href="#viewer" data-tab="viewer">See FPS</a>
+        <a href="#card" data-tab="card">Scores</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ TEST ============ -->
+    <section class="page" data-page="test">
+      <div class="wrap hero">
+
+        <div class="hero__left">
+          <div id="hello">
+            <h1>How good is this computer?</h1>
+            <p class="lead">Press Start and I'll test every part, score each one out of 10, and guess your FPS in games. Or type in your parts and skip the test!</p>
+          </div>
+          <div id="overall" hidden>
+            <h1 class="overall"><span class="overall__number" id="overall-number">0.0</span><span class="overall__of">out of 10</span></h1>
+            <p class="overall__rank" id="overall-rank"></p>
+            <p class="lead" id="overall-words"></p>
+          </div>
+
+          <div class="buttons" id="hero-buttons">
+            <button class="gold-button gold-button--big" id="start" type="button">Start the test</button>
+            <button class="plain-button" id="type-parts" type="button" aria-expanded="false" aria-controls="typed">Type in my parts</button>
+          </div>
+
+          <div class="progress" id="progress" hidden>
+            <div class="progress__track"><div class="progress__fill" id="progress-fill"></div></div>
+            <p id="progress-words" aria-live="polite">Getting ready</p>
+          </div>
+          <p class="tip" id="tip">It takes about 20 seconds. For the best score, close other apps and plug in your laptop.</p>
+
+          <!-- The monitor shows Chip City, the 3D scene from scene.js -->
+          <button class="monitor" type="button" data-part="screen">
+            <span class="monitor__glass">
+              <canvas id="city" width="640" height="360"></canvas>
+              <span class="monitor__loading" id="city-words">Loading Chip City</span>
+            </span>
+            <span class="monitor__base">
+              <span><b>Screen</b> <span class="part__title" data-title="screen">what you look at</span></span>
+              <span class="part__score" data-score="screen">?</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- The motherboard. Every part sits where it does in a real PC. -->
+        <div class="board" id="board">
+          <button class="part part--cpu" type="button" data-part="cpu">
+            <span class="lid">
+              <b class="part__name">CPU</b>
+              <span class="part__score" data-score="cpu">?</span>
+              <span class="part__title" data-title="cpu">the brain</span>
+            </span>
+          </button>
+
+          <button class="part part--ram" type="button" data-part="ram">
+            <span class="stick" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="part__text">
+              <b class="part__name">RAM</b>
+              <span class="part__score" data-score="ram">?</span>
+              <span class="part__title" data-title="ram">what it's thinking about now</span>
+            </span>
+            <span class="stick" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </button>
+
+          <div class="card">
+            <button class="part part--gpu" type="button" data-part="gpu">
+              <span class="fan" aria-hidden="true"></span>
+              <span class="part__text">
+                <b class="part__name">GPU</b>
+                <span class="part__score" data-score="gpu">?</span>
+                <span class="part__title" data-title="gpu">draws the pictures</span>
+              </span>
+              <span class="fan fan--two" aria-hidden="true"></span>
+            </button>
+            <button class="part part--vram" type="button" data-part="vram">
+              <b class="part__name">VRAM</b>
+              <span class="part__score" data-score="vram">?</span>
+              <span class="part__title" data-title="vram">the GPU's memory</span>
+            </button>
+          </div>
+
+          <button class="part part--disk" type="button" data-part="disk">
+            <b class="part__name">SSD</b>
+            <span class="part__title" data-title="disk">where everything is saved</span>
+            <span class="part__score" data-score="disk">?</span>
+            <span class="screw" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Type in your parts: works without running the test at all -->
+      <div class="wrap" id="typed" hidden>
+        <form class="chip typed" id="typed-form">
+          <div>
+            <h2>What's in your computer?</h2>
+            <p class="under">Fill in the ones you know and leave the rest. It doesn't have to be the computer you're using right now.</p>
+          </div>
+          <div class="typed__boxes">
+            <div class="finder" data-finder="gpu">
+              <label for="type-gpu">GPU (graphics card)</label>
+              <input id="type-gpu" type="text" role="combobox" aria-expanded="false" aria-controls="list-gpu" aria-autocomplete="list" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Like 4060 or rx 6600">
+              <ul class="finder__list" id="list-gpu" role="listbox" aria-label="Matching GPUs" hidden></ul>
+            </div>
+            <div class="finder" data-finder="cpu">
+              <label for="type-cpu">CPU (processor)</label>
+              <input id="type-cpu" type="text" role="combobox" aria-expanded="false" aria-controls="list-cpu" aria-autocomplete="list" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Like i5 12400 or ryzen 7600">
+              <ul class="finder__list" id="list-cpu" role="listbox" aria-label="Matching CPUs" hidden></ul>
+            </div>
+            <label>RAM <select id="type-ram"></select></label>
+            <label>SSD or hard drive <select id="type-drive"></select></label>
+            <label>Screen size <select id="type-size"></select></label>
+            <label>Screen speed <select id="type-hz"></select></label>
+          </div>
+          <p class="oops" id="typed-oops" role="alert"></p>
+          <div class="buttons">
+            <button class="gold-button" type="submit">Score my parts</button>
+            <button class="plain-button" type="button" id="typed-clear">Clear them all</button>
+          </div>
+          <details class="how">
+            <summary>How do I find out what parts I have?</summary>
+            <p><b>Windows:</b> press Ctrl + Shift + Esc to open Task Manager, then click Performance. It lists your CPU, memory (that's RAM), disk and GPU.</p>
+            <p><b>Mac:</b> click the Apple menu in the corner, then About This Mac.</p>
+            <p><b>Not on my list?</b> Pick the closest name you can find.</p>
+          </details>
+        </form>
+      </div>
+
+      <div class="wrap" id="report" hidden>
+        <div id="warnings"></div>
+        <h2>Your report card</h2>
+        <p class="under">Every bar is one test. Scores use a doubling ruler: each time a part gets twice as fast, its score goes up by the same amount.</p>
+        <div class="report" id="report-parts"></div>
+        <div class="next-steps">
+          <a class="gold-button" href="#fps">See my game FPS</a>
+          <a class="plain-button" href="#upgrade">Find my bottleneck</a>
+          <a class="plain-button" href="#card">Make a score card</a>
+        </div>
+      </div>
+
+      <div class="wrap" id="learn">
+        <h2>What does each part do?</h2>
+        <dl class="learn">
+          <div><dt>CPU</dt><dd>The brain. It works out what's happening in a game, like where the ball goes and what the enemies do.</dd></div>
+          <div><dt>GPU</dt><dd>The artist. It paints every frame you see. For gaming, it's usually the most important part.</dd></div>
+          <div><dt>RAM</dt><dd>The desk. It holds what the computer is using right now. A bigger desk means less getting up to look for things.</dd></div>
+          <div><dt>VRAM</dt><dd>The GPU's own desk. High settings and big resolutions need more of it.</dd></div>
+          <div><dt>SSD</dt><dd>The bookshelf. It keeps everything saved when the power is off. A fast one makes games load quicker, but it doesn't add FPS.</dd></div>
+          <div><dt>Screen</dt><dd>The window. A 60 Hz screen can only show 60 frames a second, even if your computer makes 200.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ PARTS PICKER (shared by Game FPS and Upgrade) ============ -->
+    <div class="wrap" id="rig" hidden>
+      <h1 class="page-title" id="rig-title"></h1>
+      <div class="rig">
+        <div class="switch" role="group" aria-label="Which computer?">
+          <button type="button" data-rig="mine">My computer</button>
+          <button type="button" data-rig="any">Any PC</button>
+        </div>
+        <div class="rig__examples" id="examples"></div>
+        <div class="rig__parts">
+          <label>GPU <select id="pick-gpu"></select></label>
+          <label>CPU <select id="pick-cpu"></select></label>
+          <label>RAM <select id="pick-ram"></select></label>
+        </div>
+        <p class="rig__note" id="rig-note"></p>
+      </div>
+    </div>
+
+    <!-- ============ GAME FPS ============ -->
+    <section class="page" data-page="fps" hidden>
+      <div class="wrap">
+        <div class="games" id="games" role="group" aria-label="Pick a game"></div>
+
+        <div class="fps">
+          <div class="fps__table">
+            <div class="fps__head">
+              <h2 id="game-name"></h2>
+              <label class="check" id="upscale-box"><input type="checkbox" id="upscale"> Upscaling (DLSS or FSR)</label>
+            </div>
+            <p class="under" id="game-note"></p>
+            <table class="grid" id="fps-grid"></table>
+            <ul class="key" aria-label="What the colors mean">
+              <li><i class="feel feel--laggy"></i>laggy, under 30</li>
+              <li><i class="feel feel--okay"></i>okay, 30 to 59</li>
+              <li><i class="feel feel--smooth"></i>smooth, 60 to 119</li>
+              <li><i class="feel feel--super"></i>super, 120 and up</li>
+            </ul>
+          </div>
+
+          <div class="fps__detail" id="fps-detail" aria-live="polite"></div>
+        </div>
+
+        <h2 id="all-games-title">Every game</h2>
+        <div class="bars" id="all-games"></div>
+
+        <details class="how">
+          <summary>How does it guess?</summary>
+          <p>For every frame, the CPU works out what's happening and the GPU paints it. Whichever is slower decides your FPS. I work out both from your parts, and then check whether you have enough RAM and VRAM.</p>
+          <p>The power numbers for each part are rounded from published reviews, and so are the numbers for each game. Real FPS changes with game updates, drivers, and what's on the screen, so your FPS could easily be 20% higher or lower. If you tell me the FPS you really get, the guesses get closer.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ UPGRADE ============ -->
+    <section class="page" data-page="upgrade" hidden>
+      <div class="wrap">
+        <div class="pickers">
+          <label>Game <select id="up-game"></select></label>
+          <label>Settings <select id="up-setting"></select></label>
+          <label>Resolution <select id="up-res"></select></label>
+        </div>
+
+        <div class="two">
+          <div class="chip">
+            <h2>What's slowing it down?</h2>
+            <div id="bottleneck"></div>
+          </div>
+          <div class="chip">
+            <h2>Best next upgrades</h2>
+            <div id="ideas"></div>
+          </div>
+        </div>
+
+        <div class="chip">
+          <h2>Try your own swap</h2>
+          <div class="pickers">
+            <label>New GPU <select id="new-gpu"></select></label>
+            <label>New CPU <select id="new-cpu"></select></label>
+            <label>New RAM <select id="new-ram"></select></label>
+          </div>
+          <div id="swap"></div>
+        </div>
+        <p class="under">Before anyone buys a part, check with a grown-up that it fits: the power supply, the case and the motherboard all matter. Most laptops can't swap their GPU or CPU.</p>
+      </div>
+    </section>
+
+    <!-- ============ SEE FPS ============ -->
+    <section class="page" data-page="viewer" hidden>
+      <div class="wrap">
+        <h1 class="page-title">See what FPS looks like</h1>
+        <p class="under" id="viewer-words"></p>
+        <div class="viewer">
+          <canvas id="viewer" role="img" aria-label="Balls rolling across the screen at different frame rates"></canvas>
+        </div>
+        <div class="viewer__controls">
+          <label class="slider">Your pick: <b id="my-fps-words">45 FPS</b>
+            <input type="range" id="my-fps" min="1" max="240" value="45">
+          </label>
+          <label class="slider">Speed
+            <input type="range" id="ball-speed" min="1" max="10" value="4">
+          </label>
+          <button class="plain-button" id="viewer-pause" type="button">Pause</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCORE CARD ============ -->
+    <section class="page" data-page="card" hidden>
+      <div class="wrap">
+        <h1 class="page-title">Your scores</h1>
+        <div id="card-empty" class="chip">
+          <p>Your score card shows up here after you run the test or type in your parts.</p>
+          <a class="gold-button" href="#test">Get a score</a>
+        </div>
+        <div id="card-full" hidden>
+          <img class="score-card" id="card-picture" alt="">
+          <div class="buttons">
+            <a class="gold-button" id="card-save" download="spec-test.png" hidden>Save the picture</a>
+            <button class="plain-button" id="card-copy" type="button">Copy my code</button>
+            <span class="code" id="my-code"></span>
+          </div>
+          <p class="under" id="card-hint"></p>
+        </div>
+
+        <div class="two">
+          <div class="chip">
+            <h2>Battle a friend</h2>
+            <p>Type the code from their score card. The code only holds scores, nothing about who you are.</p>
+            <form class="friend" id="friend-form">
+              <label for="friend-code">Friend's code</label>
+              <input id="friend-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ST-0000-0000-0000">
+              <button class="gold-button" type="submit">Compare</button>
+            </form>
+            <p class="oops" id="friend-oops" role="alert"></p>
+            <div id="battle"></div>
+          </div>
+          <div class="chip">
+            <h2>Past tests</h2>
+            <div id="history"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Everything runs on this device. Your results are never sent anywhere.</p>
+      <p>Game and part names belong to the companies that make them. This site isn't connected to them.</p>
+      <p id="home-link"><a href="../index.html">Back to my website</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -16,6 +16,7 @@ every line can be opened, read and changed.
 | `bug-bash/`   | **Bug Bash**, a little game (see below)                              |
 | `level-up/`   | **Level Up**, my workouts, games, quiz and healthy food (see below)  |
 | `kickoff/`    | **Kickoff**, my sister's soccer version of Level Up (see below)      |
+| `spec-test/`  | **Spec Test**, a speed test for computers (see below)                |
 
 Every file is full of comments that explain what each part does. Reading them
 from top to bottom is a good way to learn how the site works.
@@ -281,3 +282,49 @@ Those four tabs load their files from `level-up/` (look for `../level-up/` in
 everything with `kickoff.` names (see `storeKey` in `kickoff/app.js`).
 
 It's a fan-made page, not connected to the players or their teams.
+
+## Spec Test: how good is this computer?
+
+Open `spec-test/index.html`. There are two ways to get a score:
+
+- **Start the test** runs real speed tests on the computer you're using. It
+  takes about 20 seconds.
+- **Type in my parts** scores the parts you tell it, with no test. Type a bit
+  of the name, like `4060`, and tap the right one. The computer you type in
+  can be a different one, like a PC you want to build.
+
+You can do both. Then the test measures the speeds, and you say what the parts
+are called.
+
+| Tab         | What it does                                                          |
+| ----------- | --------------------------------------------------------------------- |
+| **Test**    | A score out of 10 for the CPU, GPU, RAM, VRAM, SSD and screen         |
+| **Games**   | FPS in 14 games, on 4 settings and 5 resolutions (720p to 8K)         |
+| **Upgrade** | Finds the part slowing you down, and lets you try swapping parts      |
+| **See FPS** | Moving balls that show what 30, 60 or 120 FPS looks like              |
+| **Scores**  | A score card picture, a code to battle friends, and past tests        |
+
+### What's real and what's a guess
+
+- The speed tests are **real**, and so is the FPS in **Chip City**, the 3D city
+  this site draws itself.
+- FPS in the other games is a **guess** worked out from your parts. If you know
+  your real FPS in a game, type it in and the guesses get better.
+- Websites can't see VRAM, so it's looked up from the GPU's name. Some browsers
+  hide the GPU's name or the RAM size too, so you can type those in.
+- Nothing leaves the computer. Results are saved in `localStorage`.
+
+### The files
+
+| File         | What it does                                                     |
+| ------------ | ---------------------------------------------------------------- |
+| `parts.js`   | The lists of GPUs and CPUs, and how it finds one by name         |
+| `games.js`   | The list of games, and the math that guesses FPS                 |
+| `scene.js`   | Draws Chip City and runs the GPU tests (WebGL)                   |
+| `tests.js`   | The CPU, RAM, SSD and screen tests, and the scores out of 10     |
+| `app.js`     | The Test and Games tabs, and typing in your parts                |
+| `extras.js`  | The Upgrade, See FPS and Scores tabs                             |
+
+**To add a GPU:** copy a line in `GPU_LIST` in `parts.js`. Each line is
+`name|power|vram`. Power compares it to an RTX 4060, which is 100, so a GPU
+that's twice as fast is 200.
