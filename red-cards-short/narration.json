@@ -1,0 +1,10 @@
+[
+ {"id": "hook",  "text": "This soccer game had fifty-three red cards!", "pause": 0.34, "speed": 1.12},
+ {"id": "tease", "text": "In Brazil, one team scored in the last minute, and a player teased the other bench.", "pause": 0.36},
+ {"id": "run",   "text": "Big mistake! Everybody ran onto the field!", "pause": 0.95},
+ {"id": "list",  "text": "It was so crazy, the ref couldn't even show the cards. He had to write a list!", "pause": 0.42},
+ {"id": "count", "text": "Forty-three players! Eight coaches! Two club bosses!", "pause": 0.42},
+ {"id": "even",  "text": "Even six ball boys got banned! And a linesman got a fine!", "pause": 0.42},
+ {"id": "next",  "text": "The next game never happened, because they didn't have enough players left!", "pause": 0.55},
+ {"id": "end",   "text": "Wait, how many red cards?", "pause": 0.12, "speed": 1.1}
+]

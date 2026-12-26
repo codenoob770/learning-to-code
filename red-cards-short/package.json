@@ -1,0 +1,6 @@
+{
+  "name": "red-cards-short",
+  "private": true,
+  "type": "module",
+  "description": "The soccer game with 53 red cards (Brazil, 2026). A 3D explainer short. Reuses ../soccer-short/scene and its three.js install."
+}
