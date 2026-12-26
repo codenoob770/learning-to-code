@@ -547,7 +547,7 @@ const next = {
 // ================================================================= 8. Wait, how many? (the card that fills the screen starts the video again)
 const EN = { q: wordT('end', 'how') - 0.04, card: T_END - 0.52, full: T_END - 0.05 };
 const end = {
-  blur: (t) => (t > EN.card ? 3 : 1),
+  blur: (t) => (t > EN.card + 0.3 ? 3 : 1), // once the card hides his face
   scene(t) {
     reset(); crowd(t, 1); const h = C.ref, z = HZ, u = t - SH.end.t0, q = smooth(EN.q, EN.q + 0.12, t), r = smooth(EN.card, EN.card + 0.2, t), pad = V(-0.05, 1.12, z - 0.33), sc = Math.sin(t * 22), p = { ...POSES.stand, headX: lerp(-0.26, 0.03, q), headY: 0.1 * q * Math.sin(t * 4), torsoX: -0.03 };
     person(h, 0, 0, z, 0, p, {}); reach(h, p, 0, pad.clone().add(V(-0.1, -0.04, 0.04)), [1, -0.1, 1]); const ear = headAt(h, 0.12, 0.27, 0.0).add(V(0.02, 0.014 * sc, 0)), out = V(0.12, 1.5, z - 0.6); reach(h, p, 1, r > 0 ? vlerp(ear, out, r) : vlerp(pad.clone().add(V(0.07, 0.1, 0.05)), ear, q), q > 0.5 && r < 0.5 ? [2.0, 0.5, 2.0] : [1, 0.1, 1]);
