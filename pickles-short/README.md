@@ -8,6 +8,7 @@ A 28-second vertical video (1080×1920, 30 fps) for a soccer account, the eighth
 [`../longest-goal-short`](../longest-goal-short) (the 96-meter goal nobody saw),
 [`../fastest-goal-short`](../fastest-goal-short) (the 3.69-second goal) and
 [`../christmas-truce-short`](../christmas-truce-short) (the Christmas truce game).
+**Next in the series:** [`../red-cards-short`](../red-cards-short) (the game with 53 red cards)
 
 **The finished video:** [`the_dog_who_saved_the_world_cup.mp4`](the_dog_who_saved_the_world_cup.mp4)
 **Cover image:** [`cover.jpg`](cover.jpg)
