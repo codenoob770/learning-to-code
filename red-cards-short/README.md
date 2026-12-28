@@ -12,6 +12,7 @@ A 29-second vertical video (1080×1920, 30 fps) for a soccer account, the ninth 
 
 **The finished video:** [`the_game_with_53_red_cards.mp4`](the_game_with_53_red_cards.mp4)
 **Cover image:** [`cover.jpg`](cover.jpg)
+**Next in the series:** [`../drogba-peace-short`](../drogba-peace-short) (the player who asked a war to stop)
 
 Why this topic:
 

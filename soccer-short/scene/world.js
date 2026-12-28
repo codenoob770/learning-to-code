@@ -412,7 +412,7 @@ export function applyPose(h, p) {
     // keep feet roughly flat unless told otherwise
     const flat = -(g('hipX', i) + g('knee', i));
     h['ankle' + n].rotation.set(p.ankle ? g('ankle', i) : flat * 0.85, 0, 0);
-    h['sh' + n].rotation.set(g('shX', i), 0, g('shZ', i), 'XYZ');
+    h['sh' + n].rotation.set(g('shX', i), g('shY', i), g('shZ', i), p.shY ? 'XZY' : 'XYZ'); // shY (optional) turns the arm about its own length
     h['el' + n].rotation.set(g('elX', i), 0, 0);
   });
   // put the lowest foot on the ground

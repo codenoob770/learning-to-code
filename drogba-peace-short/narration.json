@@ -1,0 +1,12 @@
+[
+ {"id": "hook",  "text": "This soccer player got on his knees, and asked a war to stop!", "pause": 0.34, "speed": 1.12},
+ {"id": "split", "text": "In two thousand two, a war split Ivory Coast in half.", "pause": 0.34},
+ {"id": "cup",   "text": "But then, their team made it to the World Cup for the first time ever!", "pause": 0.36},
+ {"id": "mic",   "text": "So Didier Drogba grabbed a microphone, and the whole team got on their knees.", "pause": 0.4},
+ {"id": "plea",  "text": "He said: Please! Put down your weapons!", "pause": 0.55, "speed": 1.05},
+ {"id": "help",  "text": "And it helped! Both sides started talking again.", "pause": 0.4},
+ {"id": "city",  "text": "Then Drogba asked for a big game in the rebels' own city,", "pause": 0.24},
+ {"id": "sing",  "text": "and the leaders of both sides sang the same song, side by side!", "pause": 0.38},
+ {"id": "goal",  "text": "They won five zero, and Drogba scored the last goal!", "pause": 0.45},
+ {"id": "end",   "text": "And it all started, because", "pause": 0.02, "speed": 1.12}
+]

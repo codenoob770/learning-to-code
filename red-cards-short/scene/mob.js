@@ -54,13 +54,13 @@ export function makeMob(renderer, cap = 90) {
     });
   });
   const NP = RUNS + rest.length, M = new THREE.Matrix4(), q0 = new THREE.Quaternion(), up = V(0, 1, 0), c = new THREE.Color(), LOOK = (() => { const r = rng(44); return Array.from({ length: 200 }, () => [floor(r() * SKINS.length), floor(r() * HAIRS.length), r() < 0.35 ? 1 : 0]); })();
-  // list of { id, x, y, z, yaw or q, pose, team or shirt/shorts, s, red }: id picks the person (skin and hair stay the same in every shot)
+  // list of { id, x, y, z, yaw or q, pose, team or shirt/shorts, skin, hair, s, red }: id picks the person (skin and hair stay the same in every shot)
   const set = (list) => {
     for (const m of sets) m.count = 0;
     for (const a of list) {
       const L = LOOK[(a.id ?? 0) % 200], m = sets[(a.v ?? L[2]) * NP + a.pose], n = m.count; if (n >= cap) continue; const q = a.q ?? q0.setFromAxisAngle(up, a.yaw ?? 0), s = a.s ?? 1; M.compose(V(a.x, a.y ?? 0, a.z), q, V(s, s, s)); m.setMatrixAt(n, M);
       const T = TEAM[a.team ?? 0], put = (k, hex, red = 0) => { c.set(hex); if (red) { c.r = c.r + (0.85 - c.r) * red; c.g *= 1 - 0.55 * red; c.b *= 1 - 0.6 * red; } m.geometry.attributes[k].setXYZ(n, c.r, c.g, c.b); };
-      put('iShirt', a.shirt ?? T.shirt); put('iShorts', a.shorts ?? T.shorts); put('iSkin', SKINS[L[0]], a.red ?? 0); put('iHair', HAIRS[L[1]]); m.count++;
+      put('iShirt', a.shirt ?? T.shirt); put('iShorts', a.shorts ?? T.shorts); put('iSkin', a.skin ?? SKINS[L[0]], a.red ?? 0); put('iHair', a.hair ?? HAIRS[L[1]]); m.count++;
     }
     for (const m of sets) { m.visible = m.count > 0; if (m.count) { m.instanceMatrix.needsUpdate = true; for (const k of ['iShirt', 'iShorts', 'iSkin', 'iHair']) m.geometry.attributes[k].needsUpdate = true; } }
   };

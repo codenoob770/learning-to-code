@@ -1,0 +1,6 @@
+{
+  "name": "drogba-peace-short",
+  "private": true,
+  "type": "module",
+  "description": "The soccer player who asked a war to stop (Didier Drogba, 2005). A 3D explainer short. Reuses ../soccer-short/scene and its three.js install."
+}

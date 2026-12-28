@@ -79,6 +79,14 @@ function sdHand(u, v, z, s, fat = 0, curl = 1) { // palm faces the body, thumb p
   const t2 = cone(m, v, z, 0.016, -0.588, -0.062 - f, 0.0105 + f * 0.65, 0.02, -0.624, -0.07 - f, 0.009 + f * 0.6);
   return smin(d, smin(t1, t2, 0.004), 0.012);
 }
+export const GRIP = [-0.03, -0.308, 0]; // the middle of the fist in the space of the right elbow; what it holds runs along z, the thumb side is -z
+function sdFist(u, v, z, s) { // fingers closed round a handle
+  const m = -s * u; let d = box(m, v, z, 0, -0.565, -0.001, 0.016, 0.043, 0.038, 0.014);
+  d = smin(d, cone(m, v, z, 0, -0.5, 0, 0.027, 0, -0.54, 0, 0.026), 0.02);
+  const C = [[0.001, -0.6], [0.011, -0.6235], [0.033, -0.6275], [0.055, -0.614], [0.058, -0.593], [0.046, -0.575]];
+  [-0.0305, -0.0102, 0.0102, 0.0305].forEach((zf, i) => { let f = 1; const r = 0.0106 - 0.0008 * (i === 3 ? 1 : 0); for (let k = 1; k < C.length; k++) f = smin(f, cone(m, v, z, C[k - 1][0], C[k - 1][1], zf, r, C[k][0], C[k][1], zf, r - (k > 4 ? 0.001 : 0)), 0.003); d = smin(d, f, 0.0045); });
+  return smin(d, smin(cone(m, v, z, 0.004, -0.545, -0.034, 0.0135, 0.034, -0.561, -0.05, 0.0112), cone(m, v, z, 0.034, -0.561, -0.05, 0.0112, 0.062, -0.583, -0.045, 0.0098), 0.004), 0.01);
+}
 function sdLeg(u, v, z) { // hip frame
   let d = cone(u, v, z, 0, -0.02, 0.004, 0.086, 0, -0.41, 0, 0.052);
   d = smin(d, ell(u, v, z, 0, -0.18, -0.022, 0.076, 0.2, 0.074), 0.03);
@@ -177,6 +185,12 @@ function sdTrousers(x, y, z) {
   let d = cone(u, v, z, 0.002 * s, -0.04, 0.002, 0.1, 0.002 * s, -0.44, -0.002, 0.071);
   d = smin(d, cone(u, v, z, 0, -0.44, -0.002, 0.07, 0, -0.55, 0.01, 0.066), 0.03);
   return smax(d, -(v + 0.565), 0.01) + folds(x, y, z) * 1.4;
+}
+function sdSlacks(x, y, z) { // plain long trousers, down to the shoes
+  const s = x < 0 ? -1 : 1, u = legX(x, y, s), v = legY(x, y, s);
+  let d = cone(u, v, z, 0.002 * s, -0.04, 0.002, 0.1, 0, -0.44, -0.002, 0.071);
+  d = smin(d, cone(u, v, z, 0, -0.44, -0.002, 0.07, 0, -0.89, 0.006, 0.0615), 0.03);
+  return smax(d, -(v + 0.885), 0.008) + folds(x, y, z) * 1.1;
 }
 const sdPuttee = (x, y, z, s) => { // cloth strips wound round the shins
   const v = legY(x, y, s), w = (v * 26 + 0.35 * Math.atan2(z, legX(x, y, s))) % 1;
@@ -359,7 +373,10 @@ function bodyGeo(part, q) { // q = quality: 1 for close-ups, 2 for people in the
       bones: (x) => (x < 0 ? ['hips', 'hipL'] : ['hips', 'hipR']), aoR: 0.12,
       color: (x, y, z) => { const s = x < 0 ? -1 : 1, v = legY(x, y, s); return v < -0.285 ? [1.15, 1.15, 1.15] : [1, 1, 1]; },
     }));
-    case 'arms': return cached('arms' + q, () => toGeometry(polygonize((x, y, z) => { const s = x < 0 ? -1 : 1; const u = armX(x, y, s), v = armY(x, y, s); return smax(smin(sdArm(u, v, z), sdHand(u, v, z, s), 0.012), v + 0.165, 0.008); }, [-0.72, 0.9, -0.1], [0.72, 1.5, 0.08], h(0.0065)), {
+    case 'arms': return cached('arms' + q, () => toGeometry(polygonize((x, y, z) => { const s = x < 0 ? -1 : 1; const u = armX(x, y, s), v = armY(x, y, s); return smax(smin(sdArm(u, v, z), sdHand(u, v, z, s), 0.012), v + 0.165, 0.008); }, [-0.72, 0.87, -0.1], [0.72, 1.5, 0.08], h(0.0065)), {
+      bones: (x) => (x < 0 ? ['shL', 'elL'] : ['shR', 'elR']), aoR: 0.05, color: () => [1, 1, 1],
+    }));
+    case 'armsGrip': return cached('armsGrip' + q, () => toGeometry(polygonize((x, y, z) => { const s = x < 0 ? -1 : 1; const u = armX(x, y, s), v = armY(x, y, s); return smax(smin(sdArm(u, v, z), s > 0 ? sdFist(u, v, z, s) : sdHand(u, v, z, s), 0.012), v + 0.165, 0.008); }, [-0.72, 0.87, -0.1], [0.72, 1.5, 0.08], h(0.0056)), {
       bones: (x) => (x < 0 ? ['shL', 'elL'] : ['shR', 'elR']), aoR: 0.05, color: () => [1, 1, 1],
     }));
     case 'gloves': return cached('gloves' + q, () => toGeometry(polygonize((x, y, z) => {
@@ -406,6 +423,7 @@ function uniformGeo(part, q) {
         uv: (x, y, front) => { const u = cl((x + TUNICBOX.x) / (2 * TUNICBOX.x)); return [front ? (1 - u) / 2 : 0.5 + u / 2, cl((y - TUNICBOX.y0) / (TUNICBOX.y1 - TUNICBOX.y0))]; },
       });
       case 'trousers': return toGeometry(polygonize(sdTrousers, [-0.34, 0.34, -0.17], [0.34, 0.99, 0.17], h(0.0085)), { bones: (x) => (x < 0 ? ['hipL', 'kneeL'] : ['hipR', 'kneeR']), aoR: 0.1 });
+      case 'slacks': return toGeometry(polygonize(sdSlacks, [-0.36, 0.02, -0.17], [0.36, 0.99, 0.17], h(0.0095)), { bones: (x) => (x < 0 ? ['hipL', 'kneeL'] : ['hipR', 'kneeR']), aoR: 0.1 });
       case 'puttees': return toGeometry(polygonize((x, y, z) => sdPuttee(x, y, z, x < 0 ? -1 : 1), [-0.34, 0.06, -0.13], [0.34, 0.47, 0.13], h(0.006)), {
         bones: (x) => (x < 0 ? ['kneeL', 'ankleL'] : ['kneeR', 'ankleR']), aoR: 0.05,
         color: (x, y, z) => { const s = x < 0 ? -1 : 1, w = abs((legY(x, y, s) * 26 + 0.35 * Math.atan2(z, legX(x, y, s))) % 1), k = 0.62 + 0.38 * sstep(0, 0.3, w); return [k, k, k]; },
@@ -703,7 +721,7 @@ function flutter(mat, hem) {
 }
 
 // ---------------------------------------------------------------- put a player together
-// opt: { kit (see kitTexture), long, shorts, socks, boots, gloves, skin, hair, hairStyle, beard, iris, quality, scale, build }
+// opt: { kit (see kitTexture), long, shorts, socks, slacks (long trousers instead of shorts and socks), boots, gloves, grip, skin, hair, hairStyle, beard, iris, quality, scale, build }
 export function makeAthlete(renderer, opt = {}) {
   const q = opt.quality ?? 1;
   const look = { skin: opt.skin ?? 0xd9a27c, hair: opt.hair ?? 0x2a1a10, beard: opt.beard ?? 0, build: opt.build ?? 1 };
@@ -736,9 +754,9 @@ export function makeAthlete(renderer, opt = {}) {
     shins: addU(U.legs ?? 'puttees', std(U.legColor ?? U.cloth, U.legs === 'jackboots' ? 0.42 : 0.95)), boots: add('boots', M.boots, new THREE.Color(opt.boots ?? 0x141414), true),
     ...(U.scarf ? { scarf: addU('scarf', std(U.scarf, 0.95)) } : {}),
   } : {
-    shirt: add(opt.long ? 'shirtLong' : 'shirt', M.shirt), shorts: add('shorts', M.shorts), legs: add('legs', M.skin), socks: add('socks', M.socks), boots: add('boots', M.boots, new THREE.Color(opt.boots ?? 0x141414)), trim: add(opt.long ? 'trimLong' : 'trim', M.trim),
+    shirt: add(opt.long ? 'shirtLong' : 'shirt', M.shirt), ...(opt.slacks !== undefined ? { slacks: addU('slacks', std(opt.slacks, 0.85)) } : { shorts: add('shorts', M.shorts), legs: add('legs', M.skin), socks: add('socks', M.socks) }), boots: add('boots', M.boots, new THREE.Color(opt.boots ?? 0x141414)), trim: add(opt.long ? 'trimLong' : 'trim', M.trim),
   };
-  if (opt.gloves !== undefined) mesh.gloves = add('gloves', M.gloves); else mesh.arms = add('arms', M.skin);
+  if (opt.gloves !== undefined) mesh.gloves = add('gloves', M.gloves); else mesh.arms = add(opt.grip ? 'armsGrip' : 'arms', M.skin); // grip: the right hand (+x) is a fist that can hold a handle, see GRIP
   if (opt.gloves !== undefined && !opt.long) mesh.arms = add('arms', M.skin);
   const face = new THREE.Mesh(new THREE.BufferGeometry(), M.face); face.castShadow = true; face.receiveShadow = q < 2; head.add(face);
   if (opt.hairStyle !== 'bald') { const hr = new THREE.Mesh(hairGeo(opt.hairStyle ?? 'short', q), M.hair); hr.castShadow = true; head.add(hr); mesh.hair = hr; }
