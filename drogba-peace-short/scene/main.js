@@ -429,14 +429,14 @@ const cup = {
       confetti(t, [0, 1.8, CZ - 0.6], [4.4, 4, 3.4], smooth(0.3, 0.9, u)); cam(vlerp(V(0.35, 0.85, CZ - 4.6), V(0, 1.05, CZ - 3.7), smooth(0, 1.5, u)), V(0, 1.42, CZ), 52); sun(0, CZ, 4);
     } else {
       const u = t - CU.cup, h = C.dro, y = hop(u, 0, 0.05), p = { ...POSES.stand, headX: 0.12, torsoX: 0.04 }, T = V(0, 2.02 + y + 0.02 * Math.sin(t * 6), CZ - 0.26), w = 0.24; person(h, 0, y, CZ, 0, p, {}); reachBoth(h, p, T.clone().add(V(-w, -0.06, 0.02)), T.clone().add(V(w, -0.06, 0.02)), [2.4, 0.25, 0.5]); person(h, 0, y, CZ, 0, p, { ...JOY, open: 0.9, eyeY: 0.35 });
-      const k = put(G.ticket()); k.position.copy(T).add(V(0, 0.06, -0.02)); k.rotation.set(0, 0.1 * Math.sin(t * 4), 0.05 * Math.sin(t * 6)); k.scale.setScalar(lerp(1.7, 1.12, easeOut3(u / 0.18)));
+      const k = put(G.ticket()); k.position.copy(T).add(V(0, 0.06, -0.095)); k.rotation.set(0, 0.1 * Math.sin(t * 4), 0.05 * Math.sin(t * 6)); k.scale.setScalar(lerp(1.7, 1.12, easeOut3(u / 0.18)));
       for (const [n, x, z, ph] of L.slice(1)) { const m = C[n], s = Math.sign(x), q = cheer(t, ph); if (Math.abs(x) < 0.8 && z < 0.6) { q.shX = s > 0 ? [2.3, 2.7] : [2.7, 2.3]; q.shZ = [-0.2, 0.2]; } person(m, x * 1.0, hop(t, ph, 0.13), CZ + z + 0.15, -x * 0.12, q, { ...JOY, eyeY: 0.3, eyeX: x * 0.4, open: 0.6 + 0.4 * Math.sin(t * 5 + ph) }); }
       confetti(t, [0, 2, CZ - 0.5], [3.6, 3.6, 2.6]); cam(vlerp(V(0.18, 1.35, CZ - 2.95), V(-0.05, 1.42, CZ - 2.55), smooth(CU.cup, SH.cup.t1, t)), V(0, 1.68, CZ), 48); sun(0, CZ, 2.6);
     }
   },
   over(t) {
     if (t < CU.cup) stamp('2005', W / 2, 270, t, SH.cup.t0 + 0.3, { size: 150, color: '#16914c', rot: 0.04 });
-    if (t >= CU.cup) { const c = project(G.ticket().position); rays(c, t, 0.34 * smooth(CU.cup, CU.cup + 0.25, t)); for (const [x, y, ph] of [[-0.26, 0.12, 0], [0.24, 0.13, 1.7], [0.28, -0.1, 3.1], [-0.2, -0.13, 4.4]]) { const q = Math.max(0, Math.sin(t * 5 + ph)) ** 6, p = project(G.ticket().localToWorld(V(x, y, -0.03))); sparkle(p.x, p.y, 74 * q, q, t + ph); } flash(t, CU.cup, 0.45, 0.14); }
+    if (t >= CU.cup) { const c = project(G.ticket().position); fx.save(); fx.beginPath(); fx.rect(0, 0, W, H); [[-0.31, -0.15], [0.31, -0.15], [0.31, 0.15], [-0.31, 0.15]].forEach(([x, y], i) => { const q = project(G.ticket().localToWorld(V(x, y, 0))); fx[i ? 'lineTo' : 'moveTo'](q.x, q.y); }); fx.closePath(); fx.clip('evenodd'); rays(c, t, 0.42 * smooth(CU.cup, CU.cup + 0.25, t), 640); fx.restore(); /* behind the ticket, and faded out before the faces */ for (const [x, y, ph] of [[-0.26, 0.12, 0], [0.24, 0.13, 1.7], [0.28, -0.1, 3.1], [-0.2, -0.13, 4.4]]) { const q = Math.max(0, Math.sin(t * 5 + ph)) ** 6, p = project(G.ticket().localToWorld(V(x, y, -0.03))); sparkle(p.x, p.y, 74 * q, q, t + ph); } flash(t, CU.cup, 0.45, 0.14); }
   },
 };
 
@@ -495,14 +495,14 @@ const help = {
     } else {
       reset(front().S); tanks(t, 1, 1.75, 4.6); const sh = smooth(HE.talk - 0.12, HE.talk + 0.15, t), K0 = V(0.0, 1.14, -0.28), shk = 0.07 * Math.sin((t - HE.talk) * 17) * (sh > 0.99 ? 1 : 0) * Math.exp(-Math.max(0, t - HE.talk - 0.3) * 2);
       for (const [n, x, z, ph] of [['g1', 0.36, -0.05, 0], ['r1', -0.36, -0.05, 2.1], ['g2', 1.15, 0.75, 1], ['r2', -1.15, 0.75, 3]]) { const h = C[n], s = Math.sign(x), near = n[1] === '1', yaw = s * (near ? 1.0 : 0.75), me = (Math.floor((t - HE.both) / 0.42) % 2 === 0) === (s > 0), p = { ...POSES.stand, headX: 0.02 + 0.05 * Math.sin(t * 6 + ph), headY: -s * 0.15 }; h.helmet.visible = false; person(h, x, 0, z, yaw, p, {}); if (near) { // right hand to right hand, palm on palm
-          const iq = h.torso.getWorldQuaternion(new THREE.Quaternion()).invert(), q = armTo(`shake-${n}`, h.torso.worldToLocal(K0.clone().add(V(s * 0.012, 0, -s * 0.017))), V(0, 0, s).applyQuaternion(iq), V(-s, 0.05, 0).applyQuaternion(iq), [1.0, 0, 0, 0.7]), r = [p.shX[1], p.shZ[1], 0, p.elX[1]]; if (sh > 0) setArm(p, 1, q.map((v, k) => lerp(r[k], v, sh) + (k === 3 ? shk : 0))); if (me && sh < 0.5) p.shX = [0.9, p.shX[1]]; }
+          const iq = h.torso.getWorldQuaternion(new THREE.Quaternion()).invert(), q = armTo(`shake-${n}`, h.torso.worldToLocal(K0.clone().add(V(s * 0.012, 0, -s * 0.017))), V(0, 0, s).applyQuaternion(iq), V(-s, 0.05, 0).applyQuaternion(iq), [1.0, 0, 0, 0.7]), r = [p.shX[1], p.shZ[1], 0, p.elX[1]]; if (sh > 0) setArm(p, 1, q.map((v, k) => lerp(r[k], v, sh) + (k === 3 ? shk : 0))); if (me && sh < 0.5) { p.shX = [0.5 + 0.08 * Math.sin(t * 9), p.shX[1]]; p.elX = [1.75 + 0.25 * Math.sin(t * 12), p.elX[1]]; } }
         person(h, x, 0, z, yaw, p, { smile: 0.9, brow: 0.5, open: near && me ? 0.25 + 0.45 * Math.abs(Math.sin(t * 13)) : 0, eyeX: 0 }); }
       const v = put(G.dove()); v.position.copy(headAt(C.g1, 0, 0.275, 0.01)); v.scale.setScalar(1.35); v.rotation.y = 0.1 + 0.4 * Math.sin(t * 3); v.userData.flap(0, 0); cam(vlerp(V(-0.12, 1.5, -2.95), V(0.05, 1.48, -2.5), smooth(HE.both, SH.help.t1, t)), V(0, 1.2, 0), 47); frontLight(2.4, 0.2);
     }
   },
   over(t) {
     if (t < HE.both) { for (let i = 0; i < 7; i++) { const u = clamp((t - HE.helped - i * 0.03) / 0.7), p = project(V(0.72 - i * 0.24, H0, 0)); heart(p.x, p.y - (230 + 60 * Math.sin(i * 2.4)) * u, (1.25 + 0.4 * Math.sin(i * 1.7)) * pop(t, HE.helped + i * 0.03, 0.15), 1 - u ** 3, 0.2 * Math.sin(i * 2)); } }
-    else { const n = Math.floor((t - HE.both) / 0.42), w = (t - HE.both) - n * 0.42, s = n % 2 === 0, h = project(headAt(C[s ? 'g1' : 'r1'], 0, 0.1, -0.1)); if (t < HE.talk + 0.1) bubble('. . .', s ? 330 : 750, 330, pop(w, 0.02, 0.14), { size: 120, tx: h.x + (s ? -10 : 10), ty: h.y - 185 }); else { const c = project(V(0, 1.16, -0.28)); heart(c.x, c.y - 330 - 40 * smooth(HE.talk, HE.talk + 0.6, t), 2.6 * pop(t, HE.talk + 0.12, 0.18), 1, -0.06); } flash(t, HE.both, 0.35, 0.12); }
+    else { const n = Math.floor((t - HE.both) / 0.42), w = (t - HE.both) - n * 0.42, s = n % 2 === 0, h = project(headAt(C[s ? 'g1' : 'r1'], 0, 0.1, -0.1)); if (t < HE.talk + 0.1) bubble('. . .', s ? 590 : 750, 330, pop(w, 0.02, 0.14), { size: 120, tx: h.x + (s ? 135 : 10), ty: h.y - (s ? 95 : 185) }); else { const c = project(V(0, 1.16, -0.28)); heart(c.x, c.y - 330 - 40 * smooth(HE.talk, HE.talk + 0.6, t), 2.6 * pop(t, HE.talk + 0.12, 0.18), 1, -0.06); } flash(t, HE.both, 0.35, 0.12); }
   },
 };
 
@@ -510,7 +510,7 @@ const help = {
 const CI = { asked: wordT('city', 'asked'), big: wordT('city', 'big') - 0.1, reb: wordT('city', 'rebels') - 0.08, land: wordT('city', 'own') - 0.05 }, BK = (() => { const [x, z] = geo2(...CITY.bouake); return V(x, H0, z + 0.05); })();
 const city = {
   scene(t) {
-    const M = map(); reset(M.S); M.setGap(0.1, 0); const h = C.dro, a = smooth(CI.big, CI.reb, t), z0 = 1.36, p = { ...KNEEL, torsoX: lerp(-0.02, -0.5, a), headX: lerp(0.03, 0.1, a), headY: 0.06 * Math.sin(t * 3), torsoY: -0.1 * a }, talk = 0.15 + 0.5 * Math.abs(Math.sin(t * 11)), f = { smile: 0.9, open: t < CI.reb ? talk : 0.7, brow: 0.8, eyeY: lerp(0.05, -0.6, a) }; person(h, 0.02, 0, z0, 0, p, {});
+    const M = map(); reset(M.S); M.setGap(0.1, 0); const h = C.dro, a = smooth(CI.big, CI.reb, t), z0 = 1.36, p = { ...KNEEL, torsoX: lerp(-0.02, -0.5, a), headX: lerp(0.03, 0.1, a), headY: 0.06 * Math.sin(t * 3), torsoY: -0.1 * a }, talk = 0.15 + 0.5 * Math.abs(Math.sin(t * 11)), f = { smile: lerp(0.9, 0.5, a), open: t < CI.reb ? talk : 0.55, brow: 0.8, eyeY: lerp(0.05, -0.6, a) }; person(h, 0.02, 0, z0, 0, p, {});
     const hold = V(-0.27, 0.86, z0 - 0.42), T = vlerp(hold, BK.clone().add(V(-0.02, 0.62, 0.12)), a), drop = smooth(CI.reb, CI.land, t), bl = put(balls[0]()), up = V(0.33, 1.12 + 0.03 * Math.sin(t * 9), z0 - 0.3); reach(h, p, 0, T, [1.1, -0.1, 0.8]); reach(h, p, 1, vlerp(up, V(0.42, 0.72, z0 - 0.42), a), [1.5, 0.3, 1.7]); person(h, 0.02, 0, z0, 0, p, f);
     const hd = hand(h, 0), at = hd.clone().add(vlerp(V(0, 0.13, -0.04), V(0, -0.135, -0.03), a)); bl.position.copy(drop > 0 ? vlerp(at, BK.clone().add(V(0, 0.12, 0)), drop ** 1.6) : at); bl.userData.mesh.rotation.set(t * 2, t, 0); bl.visible = t < CI.land; const s = pop(t, CI.land, 0.22); M.town.visible = s < 0.5; if (s > 0) { const q = put(G.arena()); q.position.copy(BK); q.scale.setScalar(1.25 * s); for (let i = 0; i < 12; i++) { const w = t - CI.land, b = i * 0.52; puff(i, BK.clone().add(V(Math.cos(b) * (0.16 + 0.4 * w), 0.05 + 0.1 * w, Math.sin(b) * (0.13 + 0.35 * w))), 0.14 + 0.3 * w, 0.7 * (1 - w / 0.6), 0xffffff); } }
     minis(t, 0.1, 1, t > CI.land ? (i) => (i % 2 ? POSE.hands : POSE.shock) : POSE.shrug, t > CI.land ? BK : null); const k = smooth(CI.big - 0.1, CI.land, t); cam(vlerp(vlerp(V(0.1, 1.45, -1.1), V(0.05, 1.42, -0.9), smooth(SH.city.t0, CI.big, t)), V(0.0, 1.72, -1.62), k), vlerp(V(0, 0.86, z0), V(0, 0.4, 0.62), k), 47); shake(t, CI.land, 0.02); M.S.userData.focus(0, 0.5, 0.5, 1.9, [0.5, 0.7, -0.6], [-0.4, 0.25, -1]);
@@ -556,6 +556,7 @@ const goalS = {
   },
   over(t) {
     const n = t < GO.dro ? HITS.filter((q) => t >= q.t).length : t >= GO.net ? 5 : 4, tn = t < GO.dro ? (HITS[n - 1]?.t ?? 0) : t >= GO.net ? GO.net : GO.dro, b = 1 + 0.22 * Math.exp(-Math.max(0, t - tn) * 14); scoreboard(n, W / 2, 330, b, t >= GO.net || (t < GO.dro && n === 5));
+    if (t >= GO.dro && t < GO.net) pill(fx, 'REPLAY', W / 2, 520, { size: 60, bg: 'rgba(211,19,42,0.95)', scale: pop(t, GO.dro + 0.06, 0.16) });
     if (t >= GO.net) { stamp('GOAL!', W / 2, 610, t, GO.net + 0.05, { size: 170, color: '#ff7a14', rot: -0.07 }); } flash(t, GO.dro, 0.35, 0.12);
   },
 };
@@ -578,7 +579,7 @@ const end = {
 const SHOTS = { hook, split, cup, mic: micS, plea, help, city, sing, goal: goalS, end };
 const FLASH = SHOT_LIST.slice(1).map((s) => [s.t0, s.id === 'sing' ? 0.22 : 0.3]);
 window.BLUR = 1;
-const capY = (t) => (t >= HK.war && t < SH.hook.t1 ? 1330 : t >= SH.split.t0 && t < SH.split.t1 ? 1500 : t >= SH.cup.t0 && t < CU.cup ? 1300 : t >= SH.help.t0 && t < HE.both ? 1480 : t >= SH.city.t0 && t < CI.big ? 1330 : t >= PL.down && t < PL.hats ? 1480 : 1235);
+const capY = (t) => (t >= HK.war && t < SH.hook.t1 ? 1330 : t >= SH.split.t0 && t < SH.split.t1 ? 1500 : t >= SH.cup.t0 && t < CU.cup ? 1300 : t >= SH.help.t0 && t < HE.both ? 1480 : t >= SH.city.t0 && t < CI.big ? 1330 : t >= CI.big && t < SH.city.t1 ? 1130 : t >= PL.down && t < PL.hats ? 1480 : 1235);
 window.renderFrame = (t) => {
   const frame = Math.round(t * 30), sh = SHOT_LIST.find((s) => t >= s.t0 && t < s.t1) ?? SHOT_LIST.at(-1), X = SHOTS[sh.id];
   bg.clearRect(0, 0, W, H); fx.clearRect(0, 0, W, H); glc.style.visibility = 'visible'; X.scene(t); renderer.render(cur, camera);

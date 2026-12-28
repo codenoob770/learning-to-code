@@ -20,7 +20,7 @@ export function makeTicket(R) { // 0.62 x 0.3 m, faces -z
   x.save(); x.translate(1226, 340); x.rotate(-PI / 2); x.font = '900 104px InterB, sans-serif'; x.fillText('FIRST TIME', 0, 0, 560); x.restore();
   const g = new THREE.Group(), s = new THREE.Shape(), w = 0.31, h = 0.15, r = 0.022; s.moveTo(-w, -h); s.lineTo(w, -h); s.lineTo(w, -r); s.absarc(w, 0, r, -PI / 2, PI / 2, true); s.lineTo(w, h); s.lineTo(-w, h); s.lineTo(-w, r); s.absarc(-w, 0, r, PI / 2, -PI / 2, true); s.lineTo(-w, -h);
   const e = new THREE.ExtrudeGeometry(s, { depth: 0.006, bevelEnabled: false }), u = e.attributes.uv, p = e.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, (p.getX(i) + w) / (2 * w), (p.getY(i) + h) / (2 * h));
-  const m = mesh(g, e, new THREE.MeshStandardMaterial({ map: tex(c, R), roughness: 0.32, metalness: 0.25, emissive: 0x6a4200, emissiveIntensity: 0.35 }), 0, 0, 0.003, 0, PI, 0); void m; return g;
+  const m = mesh(g, e, new THREE.MeshStandardMaterial({ map: tex(c, R), roughness: 0.6, metalness: 0.08, emissive: 0x6a4200, emissiveIntensity: 0.35 }), 0, 0, 0.003, 0, PI, 0); void m; return g;
 }
 
 const HS = 1.24; // heads are scaled up a little (see athlete.js)

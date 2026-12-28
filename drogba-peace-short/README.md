@@ -32,7 +32,7 @@ Why this topic:
 | 0:18 | The map closes again. Two soldiers talk and shake hands (with a dove on one head) | "And it helped! Both sides started talking again." |
 | 0:21 | Drogba leans over the map and drops a ball on **BOUAKÉ**: a stadium pops up | "Then Drogba asked for a big game in the rebels' own city," |
 | 0:24 | The **PRESIDENT** and the **REBEL LEADER** don't even want to look at each other… and then they sing | "and the leaders of both sides sang the same song, side by side!" |
-| 0:28 | **1–0, 2–0, 3–0, 4–0**… and Drogba makes it **5–0** | "They won 5–0, and Drogba scored the last goal!" |
+| 0:28 | The goals fly in: **5–0**. Then a **REPLAY** of the last one, by Drogba | "They won 5–0, and Drogba scored the last goal!" |
 | 0:31 | He slides on his knees, right back into the first picture | "And it all started, because" *(loops to the start)* |
 
 ## Ready to post
