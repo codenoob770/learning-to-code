@@ -10,6 +10,7 @@ A 33-second vertical video (1080×1920, 30 fps) for a soccer account, the tenth 
 [`../christmas-truce-short`](../christmas-truce-short) (the Christmas truce game),
 [`../pickles-short`](../pickles-short) (the dog who found the World Cup) and
 [`../red-cards-short`](../red-cards-short) (the game with 53 red cards).
+**Next in the series:** [`../fog-goalie-short`](../fog-goalie-short) (the goalie everybody forgot in the fog)
 
 **The finished video:** [`the_player_who_asked_a_war_to_stop.mp4`](the_player_who_asked_a_war_to_stop.mp4)
 **Cover image:** [`cover.jpg`](cover.jpg)

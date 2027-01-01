@@ -1,0 +1,12 @@
+[
+ {"id": "hook",  "text": "This goalie guarded his goal for fifteen minutes, but the game was already over!", "pause": 0.3, "speed": 1.16},
+ {"id": "roll",  "text": "Christmas Day, nineteen thirty-seven. A giant fog rolled in,", "pause": 0.12, "speed": 1.22},
+ {"id": "stop",  "text": "so the ref stopped the game, and everybody went inside.", "pause": 0.3, "speed": 1.22},
+ {"id": "sam",   "text": "Everybody, except Sam! He never heard the whistle.", "pause": 0.3},
+ {"id": "think", "text": "He saw no players, so he thought: My team must be attacking like crazy!", "pause": 0.3, "speed": 1.22},
+ {"id": "wait",  "text": "So he stayed ready. Five minutes. Ten minutes. Fifteen minutes!", "pause": 0.34, "speed": 1.22},
+ {"id": "shape", "text": "Then, a shape came out of the fog. A striker?", "pause": 0.42},
+ {"id": "cop",   "text": "A policeman! What on earth are you doing here?", "pause": 0.34, "speed": 1.22},
+ {"id": "laugh", "text": "His team was already out of the bath, and couldn't stop laughing!", "pause": 0.34, "speed": 1.22},
+ {"id": "end",   "text": "Now Sam has a statue at his team's stadium, so he's still on guard!", "pause": 0.24, "speed": 1.16}
+]

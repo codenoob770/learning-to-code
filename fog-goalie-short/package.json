@@ -1,0 +1,6 @@
+{
+  "name": "fog-goalie-short",
+  "private": true,
+  "type": "module",
+  "description": "The goalie who was forgotten in the fog (Sam Bartram, 1937). A 3D explainer short. Reuses ../soccer-short/scene and its three.js install."
+}
