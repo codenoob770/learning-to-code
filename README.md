@@ -14,7 +14,7 @@ every line can be opened, read and changed.
 | `playground.js` | The **Code Playground**: HTML + JavaScript, with coding challenges |
 | `favicon.svg` | The little icon in the browser tab                                   |
 | `bug-bash/`   | **Bug Bash**, a little game (see below)                              |
-| `level-up/`   | **Level Up**, my workouts, games, quiz and healthy food (see below)  |
+| `level-up/`   | **Level Up**, my glow up site: workouts, food, sleep, face, hair, style (see below) |
 | `kickoff/`    | **Kickoff**, my sister's soccer version of Level Up (see below)      |
 | `spec-test/`  | **Spec Test**, a speed test for computers (see below)                |
 
@@ -61,7 +61,7 @@ change is the `RULES` list near the top of that file: give yourself more tests,
 make golden bugs worth more, or make new versions come out faster. Save,
 refresh, and see how the game feels.
 
-## Level Up: workouts, games and healthy food
+## Level Up: my whole glow up (workouts, healthy food, sleep, face, hair and style)
 
 Open `level-up/index.html`. It's split into **tabs** along the top. A link
 like `level-up/#quiz` opens straight to one tab.
@@ -78,6 +78,15 @@ like `level-up/#quiz` opens straight to one tab.
     workouts way harder. **Did not do workout** and **Did not try it**
     buttons, drink ratings from 1 to 10, gym test prep with the beat
     trainer, and a **guided workout** with a voice coach.
+- **✨ Glow Up:** a **Daily Glow** checklist with a Glow Score (for good
+  habits, never for how you look), a **30-Day Glow Up**, a **Sleep Planner**
+  that works out when to go to bed from your school times, **Face Care**
+  lessons, a 2-minute **Smile Timer** for brushing, **Stand Tall** posture
+  workouts, a **Hair Helper** (what to do with your kind of hair, and what to
+  say to the barber), a **Style Lab** (make outfits and see if the colors go
+  together) and **Confidence Quests**. The health tips follow the American
+  Academy of Dermatology, the American Dental Association, the American
+  Academy of Pediatrics and the CDC.
 - **➕ Extra:** 19 bonus workouts for any time, sorted by goal (energy,
   abs, strength, legs, speed, my sports, test prep, stretching, quick).
   Each one says what it works. They match your week's level, and in
@@ -128,7 +137,7 @@ like `level-up/#quiz` opens straight to one tab.
   **Sugar Detective** (how many teaspoons of sugar are in that?),
   **Kitchen Math** (5th-grade recipe fractions, with exercise penalties)
   and a **Food Passport** (try foods from 16 countries and get stamps).
-- **📊 Stats:** XP, levels and 104 badges, the **Badge Maker** (invent your
+- **📊 Stats:** XP, levels and 112 badges, the **Badge Maker** (invent your
   own badges), **Certificates** to print (belts, swim strokes, levels,
   streaks, books), a **Time Capsule** (a note to future you, with your stats
   then vs. now), a 40-sticker **Sticker Album**, progress charts, a
@@ -174,6 +183,7 @@ Each feature has its own file, so they're easy to find:
 | `pet-plus.js` | Pet sport forms, tricks, treats and the pet room |
 | `fun.js` | Sticker Album, My Avatar, seasonal events and secret Easter eggs |
 | `tools.js` | The Tools tab: calendar, packing, bedtime, report card, backup and the app icon |
+| `glow.js`, `glow-data.js` | The Glow Up tab (every tip, lesson, haircut, color and quest is in `glow-data.js`) |
 | `manifest.webmanifest`, `icons/` | What makes Level Up work as a home screen app |
 | `training-lessons.js`, `training.js` | The Training lessons (add your own!) and the Training tab |
 | `arcade.js` | Card deck workout, Kick Caller and spin the wheel |

@@ -16,6 +16,7 @@
    9. Timer, buttons and messages
    9b. Guided workout, trophy case and celebrations
    9c. Demos, habits, charts, practice days, AI coach and groceries
+   9d to 9x. One part for each newer feature (9x is the Glow Up tab)
    10. Small screens and reduced motion
    ============================================================= */
 
@@ -10156,6 +10157,677 @@ label.mission__text {
     animation: none;
   }
 }
+
+/* 9x. GLOW UP (glow.js) -------------------------------------------------------- */
+
+/* 13 tabs is a lot! Squeeze them a little so they all fit on a computer */
+@media (min-width: 1200px) {
+  .tabs__inner:has(.tab:nth-child(13)) {
+    gap: 0;
+  }
+
+  .tabs__inner:has(.tab:nth-child(13)) .tab {
+    padding-inline: 0.5rem;
+  }
+}
+
+[data-page="glow"] .brain-jump .lab-chip {
+  background: var(--panel);
+}
+
+@media (max-width: 560px) {
+  #face-area .skill-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.glow-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.glow-stack .skill-cards,
+.glow-stack .pack-list {
+  margin: 0;
+}
+
+.glow-note {
+  color: var(--dim);
+  font-size: 0.9375rem;
+}
+
+/* The score: a ring that fills up */
+.glow-ring {
+  flex: none;
+  width: 8.5rem;
+  height: 8.5rem;
+}
+
+.glow-ring circle {
+  fill: none;
+  stroke-width: 11;
+}
+
+.glow-ring__track { stroke: var(--line-strong); }
+
+.glow-ring__fill {
+  stroke: var(--marker);
+  stroke-linecap: round;
+}
+
+.glow-ring__number {
+  fill: var(--fg);
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.glow-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.glow-top__words {
+  display: flex;
+  flex: 1 1 15rem;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.glow-message {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* The last 7 days */
+.glow-week {
+  display: grid;
+  flex: 0 1 17rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glow-week li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+
+.glow-week__score { font-weight: 700; }
+
+.glow-week__bar {
+  display: flex;
+  align-items: flex-end;
+  width: 1.1rem;
+  height: 4rem;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.glow-week__bar span {
+  width: 100%;
+  background: var(--marker);
+}
+
+.glow-week li:last-child { color: var(--fg); }
+
+/* The checklists */
+.glow-lists {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .glow-lists {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.glow-lists__title {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.glow-stack > .glow-lists__title { margin: 0.4rem 0 -0.4rem; }
+
+.glow-row { min-height: 3rem; }
+.glow-row .check-row { flex: 1; }
+
+.glow-auto {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 2px dashed var(--line-strong);
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.check-row:has(.glow-auto) { cursor: default; }
+
+.glow-auto.is-on {
+  border: 0;
+  background: var(--teal);
+  color: var(--bg);
+}
+
+/* The small card on the Today tab */
+.glow-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid var(--marker-border);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+}
+
+.glow-today .glow-ring {
+  width: 3.8rem;
+  height: 3.8rem;
+}
+
+.glow-today__words { flex: 1 1 11rem; }
+
+.glow-today__title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+/* Lists of tips */
+.glow-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glow-tips--numbers {
+  padding-left: 1.4rem;
+  list-style: decimal;
+}
+
+.glow-tips--box {
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-small);
+  background: var(--bg);
+}
+
+/* 30-Day Glow Up */
+.thirty {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 640px) {
+  .thirty {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.thirty-day {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--bg);
+  color: var(--dim);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thirty-day:hover { border-color: var(--accent); }
+
+.thirty-day.is-done {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.thirty-day.is-next {
+  border-color: var(--marker);
+  background: var(--marker);
+  color: var(--bg);
+}
+
+.thirty-day[aria-pressed="true"] {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.thirty-task { font-size: 1.15rem; }
+
+/* Sleep Planner */
+.sleep-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.7rem;
+}
+
+.sleep-form .field { min-width: 0; }
+
+.sleep-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.sleep-times p {
+  display: flex;
+  flex-direction: column;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-small);
+  background: var(--bg);
+}
+
+.sleep-times span { color: var(--dim); }
+
+.sleep-times strong {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+/* Your whole day as one bar, starting when you wake up */
+.sleep-bar {
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+}
+
+.sleep-bar__part {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  min-width: 0;
+  min-height: 3rem;
+  overflow: hidden;
+  padding: 0.2rem;
+  color: #0e1424;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.sleep-bar__part--ready { background: #ffc59b; }
+.sleep-bar__part--school { background: #ffe24d; }
+.sleep-bar__part--free { background: #7fdcc8; }
+.sleep-bar__part--wind { background: #c6b3ff; }
+.sleep-bar__part--sleep { background: #4a62c9; color: #fff; }
+
+/* On phones, the two short parts are too thin for words (the list below has them) */
+@media (max-width: 760px) {
+  .sleep-bar__part--ready span,
+  .sleep-bar__part--wind span {
+    display: none;
+  }
+}
+
+.sleep-columns {
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+
+.sleep-columns > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.sleep-columns .glow-lists__title { margin: 0; }
+
+@media (min-width: 800px) {
+  .sleep-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sleep-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sleep-steps li {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.sleep-steps__time {
+  color: var(--marker);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Smile Timer */
+.smile-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.smile-area .glow-tips { text-align: left; }
+.smile-buttons { justify-content: center; }
+
+.mouth {
+  width: min(100%, 15rem);
+  height: auto;
+}
+
+.mouth__inside { fill: #8c3148; }
+.mouth__tongue { fill: #d9707f; }
+
+.tooth {
+  fill: #efe3b4;
+  stroke: #8c3148;
+  stroke-width: 1.5;
+}
+
+.tooth.is-clean { fill: #ffffff; }
+
+.tooth.is-now {
+  fill: var(--teal);
+  animation: tooth-brush 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes tooth-brush {
+  to { fill: #ffffff; }
+}
+
+.smile-clock {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.smile-now {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.smile-step { min-height: 1.6em; }
+
+/* Stand Tall */
+.posture-card {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.posture-card__icon svg {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: auto;
+}
+
+.posture-card__words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+/* Hair Helper */
+.hair-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+
+.hair-picks .field-label,
+.style-picks .field-label { margin-bottom: 0.35rem; }
+
+.hair-types {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 5.2rem));
+  gap: 0.5rem;
+}
+
+.hair-type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.6rem 0.2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.hair-type:hover { border-color: var(--accent); }
+
+.hair-type svg {
+  width: 1.5rem;
+  height: 3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hair-type[aria-pressed="true"] {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  font-weight: 700;
+}
+
+.hair-cut {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.hair-cut__words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.hair-cut__words h4 { margin: 0; }
+
+.hair-cut blockquote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+@media (max-width: 560px) {
+  .hair-cut {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hair-types {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .hair-picks > div { width: 100%; }
+}
+
+/* Style Lab */
+.style-layout {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 760px) {
+  .style-layout {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.style-look {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--bg);
+  text-align: center;
+}
+
+.outfit {
+  display: block;
+  width: 100%;
+  max-width: 11rem;
+  height: auto;
+  border-radius: var(--radius-small);
+  background: #5c678a; /* in between light and dark, so white and black clothes both show up */
+}
+
+.outfit path { stroke: rgba(0, 0, 0, 0.3); stroke-width: 1; }
+.outfit .cloth-dark { fill: rgba(0, 0, 0, 0.18); }
+.outfit .cloth-light { fill: rgba(255, 255, 255, 0.6); stroke: none; }
+.outfit .cloth-sole { fill: #f7f5ee; }
+
+.outfit .cloth-line {
+  fill: none;
+  stroke: rgba(150, 150, 150, 0.9);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.outfit .cloth-number {
+  fill: #fff;
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 3;
+  paint-order: stroke;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.style-stars {
+  color: var(--marker);
+  font-size: 1.8rem;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+.style-picks {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.style-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+}
+
+.closet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.closet li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.closet__wear {
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: transparent;
+  cursor: pointer;
+}
+
+.closet__wear:hover { border-color: var(--accent); }
+
+/* Confidence quests */
+.brave-quest {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.brave-quest__icon { font-size: 2.8rem; }
+
+.brave-quest__text {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.mirror {
+  padding: 1rem;
+  border: 3px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, rgba(163, 180, 255, 0.16), transparent 45%, rgba(163, 180, 255, 0.1));
+  text-align: center;
+}
+
+.mirror__line {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
 
 /* 10. SMALL SCREENS AND REDUCED MOTION --------------------------- */
 

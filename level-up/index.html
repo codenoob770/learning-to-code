@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <!--
-    Level Up: a daily workout and healthy-eating plan.
+    Level Up: my whole glow up. Workouts, healthy food, sleep, face care,
+    hair, style and confidence.
 
     It's made of these files:
       index.html -> the frame of the page (this file)
@@ -48,6 +49,8 @@
       codes.js    -> Challenge Codes, the Secret Message Machine and Pet
                      Playdates (Kickoff uses this file too)
       family-plus.js -> Family Sports Day and Cheer Messages
+      glow.js     -> the Glow Up tab: face, smile, hair, style, sleep,
+                     posture and confidence (tips in glow-data.js)
       sports.js   -> belt tracker, swim school, soccer journal and workout builder
       stats.js    -> energy check-in, calendar, records, year in review, stats card
       family.js   -> the weekly family challenge
@@ -61,7 +64,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Level Up</title>
-  <meta name="description" content="A daily workout, a healthy drink and meals for sports. It gets a little harder every week.">
+  <meta name="description" content="My glow up: daily workouts, healthy food, sleep, face care, hair, style and confidence.">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 
   <!-- So Level Up can go on a home screen like a real app (see tools.js) -->
@@ -81,49 +84,51 @@
   <!-- The "?v=8" is a version number. Browsers keep old copies of files for a
        while; changing the number makes them download the newest version.
        Add 1 to it (on every line below) whenever you change those files. -->
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=32">
   <!-- These load in order. app.js goes last, because it starts the page
        and uses things from all the others. -->
-  <script src="plan.js?v=31" defer></script>
-  <script src="hooks.js?v=31" defer></script>
-  <script src="demos.js?v=31" defer></script>
-  <script src="trophies.js?v=31" defer></script>
-  <script src="coach.js?v=31" defer></script>
-  <script src="practice.js?v=31" defer></script>
-  <script src="habits.js?v=31" defer></script>
-  <script src="charts.js?v=31" defer></script>
-  <script src="grocery.js?v=31" defer></script>
-  <script src="ai-coach.js?v=31" defer></script>
-  <script src="quest.js?v=31" defer></script>
-  <script src="missions.js?v=31" defer></script>
-  <script src="boss.js?v=31" defer></script>
-  <script src="quiz-questions.js?v=31" defer></script>
-  <script src="quiz.js?v=31" defer></script>
-  <script src="arcade.js?v=31" defer></script>
-  <script src="kitchen.js?v=31" defer></script>
-  <script src="kitchen-plus.js?v=31" defer></script>
-  <script src="arcade-plus.js?v=31" defer></script>
-  <script src="sports.js?v=31" defer></script>
-  <script src="stats.js?v=31" defer></script>
-  <script src="family.js?v=31" defer></script>
-  <script src="pet.js?v=31" defer></script>
-  <script src="shop.js?v=31" defer></script>
-  <script src="training-lessons.js?v=31" defer></script>
-  <script src="training.js?v=31" defer></script>
-  <script src="extra.js?v=31" defer></script>
-  <script src="brain-data.js?v=31" defer></script>
-  <script src="brain.js?v=31" defer></script>
-  <script src="games.js?v=31" defer></script>
-  <script src="training-plus.js?v=31" defer></script>
-  <script src="pet-plus.js?v=31" defer></script>
-  <script src="fun.js?v=31" defer></script>
-  <script src="tools.js?v=31" defer></script>
-  <script src="everyday.js?v=31" defer></script>
-  <script src="stats-plus.js?v=31" defer></script>
-  <script src="codes.js?v=31" defer></script>
-  <script src="family-plus.js?v=31" defer></script>
-  <script src="tabs.js?v=31" defer></script>
-  <script src="app.js?v=31" defer></script>
+  <script src="plan.js?v=32" defer></script>
+  <script src="hooks.js?v=32" defer></script>
+  <script src="demos.js?v=32" defer></script>
+  <script src="trophies.js?v=32" defer></script>
+  <script src="coach.js?v=32" defer></script>
+  <script src="practice.js?v=32" defer></script>
+  <script src="habits.js?v=32" defer></script>
+  <script src="charts.js?v=32" defer></script>
+  <script src="grocery.js?v=32" defer></script>
+  <script src="ai-coach.js?v=32" defer></script>
+  <script src="quest.js?v=32" defer></script>
+  <script src="missions.js?v=32" defer></script>
+  <script src="boss.js?v=32" defer></script>
+  <script src="quiz-questions.js?v=32" defer></script>
+  <script src="quiz.js?v=32" defer></script>
+  <script src="arcade.js?v=32" defer></script>
+  <script src="kitchen.js?v=32" defer></script>
+  <script src="kitchen-plus.js?v=32" defer></script>
+  <script src="arcade-plus.js?v=32" defer></script>
+  <script src="sports.js?v=32" defer></script>
+  <script src="stats.js?v=32" defer></script>
+  <script src="family.js?v=32" defer></script>
+  <script src="pet.js?v=32" defer></script>
+  <script src="shop.js?v=32" defer></script>
+  <script src="training-lessons.js?v=32" defer></script>
+  <script src="training.js?v=32" defer></script>
+  <script src="extra.js?v=32" defer></script>
+  <script src="brain-data.js?v=32" defer></script>
+  <script src="brain.js?v=32" defer></script>
+  <script src="games.js?v=32" defer></script>
+  <script src="training-plus.js?v=32" defer></script>
+  <script src="pet-plus.js?v=32" defer></script>
+  <script src="fun.js?v=32" defer></script>
+  <script src="tools.js?v=32" defer></script>
+  <script src="everyday.js?v=32" defer></script>
+  <script src="stats-plus.js?v=32" defer></script>
+  <script src="codes.js?v=32" defer></script>
+  <script src="family-plus.js?v=32" defer></script>
+  <script src="glow-data.js?v=32" defer></script>
+  <script src="glow.js?v=32" defer></script>
+  <script src="tabs.js?v=32" defer></script>
+  <script src="app.js?v=32" defer></script>
 </head>
 <body>
 
@@ -194,6 +199,7 @@
     <nav class="tabs" aria-label="Sections">
       <div class="tabs__inner">
         <button class="tab" type="button" data-tab="today" aria-current="page"><span aria-hidden="true">🏠</span> Today</button>
+        <button class="tab" type="button" data-tab="glow"><span aria-hidden="true">✨</span> Glow Up</button>
         <button class="tab" type="button" data-tab="extra"><span aria-hidden="true">➕</span> Extra</button>
         <button class="tab" type="button" data-tab="quests"><span aria-hidden="true">🗺️</span> Quests</button>
         <button class="tab" type="button" data-tab="arcade"><span aria-hidden="true">🎮</span> Arcade</button>
@@ -220,6 +226,9 @@
 
       <!-- ============ TODAY'S PLAN, FROM MY CALENDAR (tools.js) ============ -->
       <div class="today-agenda" id="today-agenda" aria-label="Today's plan" hidden></div>
+
+      <!-- ============ TODAY'S GLOW SCORE (glow.js) ============ -->
+      <section class="glow-today" id="glow-today" aria-label="Today's Glow Score"></section>
 
       <!-- ============ WHICH DAY ============ -->
       <section class="panel day" aria-labelledby="day-name">
@@ -361,6 +370,116 @@
           </div>
         </form>
         <p class="ai__answer" id="ai-answer" aria-live="polite" hidden></p>
+      </section>
+    </div>
+
+    <!-- ==================== TAB: GLOW UP (glow.js, with the tips in glow-data.js) ==================== -->
+    <div class="tab-page" data-page="glow" hidden>
+      <nav class="brain-jump arcade-jump" aria-label="Jump to a part of the Glow Up tab">
+        <button class="lab-chip" type="button" data-brain-jump="thirty-panel">👑 30 days</button>
+        <button class="lab-chip" type="button" data-brain-jump="sleep-panel">😴 Sleep</button>
+        <button class="lab-chip" type="button" data-brain-jump="face-panel">🧼 Face</button>
+        <button class="lab-chip" type="button" data-brain-jump="smile-panel">🪥 Smile</button>
+        <button class="lab-chip" type="button" data-brain-jump="posture-panel">🧍 Posture</button>
+        <button class="lab-chip" type="button" data-brain-jump="hair-panel">💇 Hair</button>
+        <button class="lab-chip" type="button" data-brain-jump="style-panel">👕 Style</button>
+        <button class="lab-chip" type="button" data-brain-jump="brave-panel">🦁 Confidence</button>
+      </nav>
+
+      <!-- ============ DAILY GLOW ============ -->
+      <section class="panel brain-panel" id="glow-panel" aria-labelledby="glow-title">
+        <div class="panel__head">
+          <p class="eyebrow">// body, face, style and sleep</p>
+          <span class="quest-tag">+20 XP for a glow day</span>
+        </div>
+        <h2 class="panel__title" id="glow-title">✨ Daily Glow</h2>
+        <div class="brain-area glow-stack" id="glow-area"></div>
+      </section>
+
+      <!-- ============ 30-DAY GLOW UP ============ -->
+      <section class="panel brain-panel" id="thirty-panel" aria-labelledby="thirty-title">
+        <div class="panel__head">
+          <p class="eyebrow">// one small thing a day</p>
+          <span class="quest-tag">+15 XP a day</span>
+        </div>
+        <h2 class="panel__title" id="thirty-title">👑 30-Day Glow Up</h2>
+        <p class="panel__lead">Missed a day? No problem. Just keep going from where you stopped.</p>
+        <div class="brain-area glow-stack" id="thirty-area"></div>
+      </section>
+
+      <!-- ============ SLEEP PLANNER ============ -->
+      <section class="panel brain-panel" id="sleep-panel" aria-labelledby="sleep-title">
+        <div class="panel__head">
+          <p class="eyebrow">// kids 6 to 12 need 9 to 12 hours</p>
+        </div>
+        <h2 class="panel__title" id="sleep-title">😴 Sleep Planner</h2>
+        <p class="panel__lead">Tell it about your school day, and it works out the best time to go to bed and wake up.</p>
+        <div class="sleep-form" id="sleep-form"></div>
+        <div class="brain-area glow-stack" id="sleep-result"></div>
+      </section>
+
+      <!-- ============ FACE CARE ============ -->
+      <section class="panel brain-panel" id="face-panel" aria-labelledby="face-title">
+        <div class="panel__head">
+          <p class="eyebrow">// healthy skin is happy skin</p>
+          <span class="quest-tag">+20 XP each</span>
+        </div>
+        <h2 class="panel__title" id="face-title">🧼 Face Care</h2>
+        <p class="panel__lead">Gentle stuff that works for kids. Tap one to learn it.</p>
+        <div class="brain-area glow-stack" id="face-area"></div>
+      </section>
+
+      <div class="duo duo--even">
+        <!-- ============ SMILE TIMER ============ -->
+        <section class="panel brain-panel" id="smile-panel" aria-labelledby="smile-title">
+          <div class="panel__head">
+            <p class="eyebrow">// 2 minutes, 2 times a day</p>
+            <span class="quest-tag">+5 XP</span>
+          </div>
+          <h2 class="panel__title" id="smile-title">🪥 Smile Timer</h2>
+          <div class="brain-area smile-area" id="smile-area"></div>
+        </section>
+
+        <!-- ============ STAND TALL ============ -->
+        <section class="panel brain-panel" id="posture-panel" aria-labelledby="posture-title">
+          <div class="panel__head">
+            <p class="eyebrow">// look taller right away</p>
+            <span class="quest-tag">+20 XP</span>
+          </div>
+          <h2 class="panel__title" id="posture-title">🧍 Stand Tall</h2>
+          <p class="panel__lead">Strong back muscles hold you up. These workouts train them.</p>
+          <div class="brain-area glow-stack" id="posture-area"></div>
+        </section>
+      </div>
+
+      <!-- ============ HAIR HELPER ============ -->
+      <section class="panel brain-panel" id="hair-panel" aria-labelledby="hair-title">
+        <div class="panel__head">
+          <p class="eyebrow">// for your kind of hair</p>
+        </div>
+        <h2 class="panel__title" id="hair-title">💇 Hair Helper</h2>
+        <div class="brain-area glow-stack" id="hair-area"></div>
+      </section>
+
+      <!-- ============ STYLE LAB ============ -->
+      <section class="panel brain-panel" id="style-panel" aria-labelledby="style-title">
+        <div class="panel__head">
+          <p class="eyebrow">// mix and match</p>
+        </div>
+        <h2 class="panel__title" id="style-title">👕 Style Lab</h2>
+        <p class="panel__lead">Pick clothes and colors, and see how well they go together.</p>
+        <div class="brain-area glow-stack" id="style-area"></div>
+      </section>
+
+      <!-- ============ CONFIDENCE ============ -->
+      <section class="panel brain-panel" id="brave-panel" aria-labelledby="brave-title">
+        <div class="panel__head">
+          <p class="eyebrow">// a new one every day</p>
+          <span class="quest-tag">+15 XP</span>
+        </div>
+        <h2 class="panel__title" id="brave-title">🦁 Confidence Quests</h2>
+        <p class="panel__lead">The best part of any glow up. Confidence is a muscle too, so train it!</p>
+        <div class="brain-area glow-stack" id="brave-area"></div>
       </section>
     </div>
 

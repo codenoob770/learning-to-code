@@ -384,7 +384,7 @@ document.querySelector("#pack-area").addEventListener("submit", (event) => {
    step. The checks start fresh every night.                        */
 
 const BEDTIME_STEPS = [
-  "📵 Screens off (30 minutes before lights out)",
+  "📵 Screens off (1 hour before lights out)",
   "🎒 Pack your bag for tomorrow",
   "👕 Lay out tomorrow's clothes",
   "🚿 Wash up or shower",

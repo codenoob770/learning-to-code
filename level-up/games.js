@@ -1234,7 +1234,7 @@ addXPRule("Board Break", "+5 per board");
 addXPRule("Mystery Box bonus challenge", `+${BOX_WORKOUT_XP}`);
 addXPRule("Sister Duel", "+20");
 
-addBadge({ id: "hatTrick", icon: "⚽", name: "Sharpshooter", how: "Score 5 goals in one Penalty Shootout", earned: () => logOf("shootout").some((e) => e.g >= 5) });
+addBadge({ id: "sharpshooter", icon: "⚽", name: "Sharpshooter", how: "Score 5 goals in one Penalty Shootout", earned: () => logOf("shootout").some((e) => e.g >= 5) });
 addBadge({ id: "catReflex", icon: "🧤", name: "Cat Reflexes", how: "Average under 350 ms in Goalie Reflexes", earned: () => logOf("reflex").some((e) => e.avg < 350) });
 addBadge({ id: "boardBreaker", icon: "🪵", name: "Board Breaker", how: "Break 8 boards in Board Break", earned: () => logOf("boards").some((e) => e.lvl >= 8) });
 addBadge({ id: "memoryMaster", icon: "🃏", name: "Memory Master", how: "Finish Memory Match in 10 turns or less", earned: () => logOf("memory").some((e) => e.turns <= 10) });
